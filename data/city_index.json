@@ -1,0 +1,5418 @@
+[
+  {
+    "city": "北京",
+    "telecode": "BJP",
+    "city_code": "0357",
+    "destination_count": 245,
+    "overnight_destination_count": 111,
+    "weekend_roundtrip_count": 86
+  },
+  {
+    "city": "石家庄",
+    "telecode": "SJP",
+    "city_code": "0365",
+    "destination_count": 215,
+    "overnight_destination_count": 76,
+    "weekend_roundtrip_count": 41
+  },
+  {
+    "city": "郑州",
+    "telecode": "ZZF",
+    "city_code": "1222",
+    "destination_count": 207,
+    "overnight_destination_count": 88,
+    "weekend_roundtrip_count": 43
+  },
+  {
+    "city": "西安",
+    "telecode": "XAY",
+    "city_code": "2003",
+    "destination_count": 200,
+    "overnight_destination_count": 67,
+    "weekend_roundtrip_count": 47
+  },
+  {
+    "city": "上海",
+    "telecode": "SHH",
+    "city_code": "0712",
+    "destination_count": 196,
+    "overnight_destination_count": 58,
+    "weekend_roundtrip_count": 48
+  },
+  {
+    "city": "广州",
+    "telecode": "GZQ",
+    "city_code": "1502",
+    "destination_count": 190,
+    "overnight_destination_count": 46,
+    "weekend_roundtrip_count": 37
+  },
+  {
+    "city": "南昌",
+    "telecode": "NCG",
+    "city_code": "1104",
+    "destination_count": 186,
+    "overnight_destination_count": 56,
+    "weekend_roundtrip_count": 44
+  },
+  {
+    "city": "杭州",
+    "telecode": "HZH",
+    "city_code": "0904",
+    "destination_count": 186,
+    "overnight_destination_count": 52,
+    "weekend_roundtrip_count": 37
+  },
+  {
+    "city": "沈阳",
+    "telecode": "SYT",
+    "city_code": "0205",
+    "destination_count": 186,
+    "overnight_destination_count": 27,
+    "weekend_roundtrip_count": 23
+  },
+  {
+    "city": "武汉",
+    "telecode": "WHN",
+    "city_code": "1314",
+    "destination_count": 185,
+    "overnight_destination_count": 44,
+    "weekend_roundtrip_count": 37
+  },
+  {
+    "city": "徐州",
+    "telecode": "XCH",
+    "city_code": "0701",
+    "destination_count": 184,
+    "overnight_destination_count": 60,
+    "weekend_roundtrip_count": 30
+  },
+  {
+    "city": "信阳",
+    "telecode": "XUN",
+    "city_code": "1220",
+    "destination_count": 183,
+    "overnight_destination_count": 51,
+    "weekend_roundtrip_count": 25
+  },
+  {
+    "city": "呼和浩特",
+    "telecode": "HHC",
+    "city_code": "0511",
+    "destination_count": 179,
+    "overnight_destination_count": 28,
+    "weekend_roundtrip_count": 15
+  },
+  {
+    "city": "天津",
+    "telecode": "TJP",
+    "city_code": "0359",
+    "destination_count": 177,
+    "overnight_destination_count": 50,
+    "weekend_roundtrip_count": 27
+  },
+  {
+    "city": "重庆",
+    "telecode": "CQW",
+    "city_code": "1717",
+    "destination_count": 175,
+    "overnight_destination_count": 29,
+    "weekend_roundtrip_count": 19
+  },
+  {
+    "city": "株洲",
+    "telecode": "ZZQ",
+    "city_code": "1408",
+    "destination_count": 171,
+    "overnight_destination_count": 49,
+    "weekend_roundtrip_count": 36
+  },
+  {
+    "city": "衡阳",
+    "telecode": "HYQ",
+    "city_code": "1416",
+    "destination_count": 170,
+    "overnight_destination_count": 46,
+    "weekend_roundtrip_count": 35
+  },
+  {
+    "city": "南京",
+    "telecode": "NJH",
+    "city_code": "0705",
+    "destination_count": 167,
+    "overnight_destination_count": 33,
+    "weekend_roundtrip_count": 21
+  },
+  {
+    "city": "唐山",
+    "telecode": "TSP",
+    "city_code": "0304",
+    "destination_count": 167,
+    "overnight_destination_count": 39,
+    "weekend_roundtrip_count": 21
+  },
+  {
+    "city": "长春",
+    "telecode": "CCT",
+    "city_code": "0110",
+    "destination_count": 163,
+    "overnight_destination_count": 16,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "包头",
+    "telecode": "BTC",
+    "city_code": "0512",
+    "destination_count": 162,
+    "overnight_destination_count": 14,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "商丘",
+    "telecode": "SQF",
+    "city_code": "1212",
+    "destination_count": 161,
+    "overnight_destination_count": 50,
+    "weekend_roundtrip_count": 31
+  },
+  {
+    "city": "九江",
+    "telecode": "JJG",
+    "city_code": "1101",
+    "destination_count": 161,
+    "overnight_destination_count": 55,
+    "weekend_roundtrip_count": 28
+  },
+  {
+    "city": "秦皇岛",
+    "telecode": "QTP",
+    "city_code": "0301",
+    "destination_count": 160,
+    "overnight_destination_count": 43,
+    "weekend_roundtrip_count": 31
+  },
+  {
+    "city": "东莞",
+    "telecode": "RTQ",
+    "city_code": "1504",
+    "destination_count": 158,
+    "overnight_destination_count": 31,
+    "weekend_roundtrip_count": 20
+  },
+  {
+    "city": "兰州",
+    "telecode": "LZJ",
+    "city_code": "2102",
+    "destination_count": 158,
+    "overnight_destination_count": 26,
+    "weekend_roundtrip_count": 19
+  },
+  {
+    "city": "长沙",
+    "telecode": "CSQ",
+    "city_code": "1407",
+    "destination_count": 157,
+    "overnight_destination_count": 34,
+    "weekend_roundtrip_count": 24
+  },
+  {
+    "city": "洛阳",
+    "telecode": "LYF",
+    "city_code": "1209",
+    "destination_count": 155,
+    "overnight_destination_count": 39,
+    "weekend_roundtrip_count": 17
+  },
+  {
+    "city": "乌兰察布",
+    "telecode": "WPC",
+    "city_code": "9011",
+    "destination_count": 154,
+    "overnight_destination_count": 25,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "金华",
+    "telecode": "JBH",
+    "city_code": "0913",
+    "destination_count": 153,
+    "overnight_destination_count": 37,
+    "weekend_roundtrip_count": 19
+  },
+  {
+    "city": "郴州",
+    "telecode": "CZQ",
+    "city_code": "1419",
+    "destination_count": 152,
+    "overnight_destination_count": 33,
+    "weekend_roundtrip_count": 24
+  },
+  {
+    "city": "四平",
+    "telecode": "SPT",
+    "city_code": "0112",
+    "destination_count": 151,
+    "overnight_destination_count": 14,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "阜阳",
+    "telecode": "FYH",
+    "city_code": "0804",
+    "destination_count": 150,
+    "overnight_destination_count": 32,
+    "weekend_roundtrip_count": 22
+  },
+  {
+    "city": "韶关",
+    "telecode": "SNQ",
+    "city_code": "1501",
+    "destination_count": 150,
+    "overnight_destination_count": 22,
+    "weekend_roundtrip_count": 13
+  },
+  {
+    "city": "济宁",
+    "telecode": "JIK",
+    "city_code": "0620",
+    "destination_count": 149,
+    "overnight_destination_count": 42,
+    "weekend_roundtrip_count": 19
+  },
+  {
+    "city": "成都",
+    "telecode": "CDW",
+    "city_code": "1707",
+    "destination_count": 147,
+    "overnight_destination_count": 28,
+    "weekend_roundtrip_count": 16
+  },
+  {
+    "city": "邢台",
+    "telecode": "XTP",
+    "city_code": "0346",
+    "destination_count": 146,
+    "overnight_destination_count": 37,
+    "weekend_roundtrip_count": 25
+  },
+  {
+    "city": "苏州",
+    "telecode": "SZH",
+    "city_code": "0710",
+    "destination_count": 146,
+    "overnight_destination_count": 28,
+    "weekend_roundtrip_count": 23
+  },
+  {
+    "city": "无锡",
+    "telecode": "WXH",
+    "city_code": "0709",
+    "destination_count": 146,
+    "overnight_destination_count": 25,
+    "weekend_roundtrip_count": 20
+  },
+  {
+    "city": "深圳",
+    "telecode": "SZQ",
+    "city_code": "1505",
+    "destination_count": 145,
+    "overnight_destination_count": 30,
+    "weekend_roundtrip_count": 21
+  },
+  {
+    "city": "邯郸",
+    "telecode": "HDP",
+    "city_code": "0349",
+    "destination_count": 145,
+    "overnight_destination_count": 32,
+    "weekend_roundtrip_count": 16
+  },
+  {
+    "city": "安康",
+    "telecode": "AKY",
+    "city_code": "2006",
+    "destination_count": 144,
+    "overnight_destination_count": 27,
+    "weekend_roundtrip_count": 19
+  },
+  {
+    "city": "绍兴",
+    "telecode": "SOH",
+    "city_code": "0906",
+    "destination_count": 143,
+    "overnight_destination_count": 30,
+    "weekend_roundtrip_count": 21
+  },
+  {
+    "city": "宿州",
+    "telecode": "OXH",
+    "city_code": "0806",
+    "destination_count": 143,
+    "overnight_destination_count": 33,
+    "weekend_roundtrip_count": 14
+  },
+  {
+    "city": "哈尔滨",
+    "telecode": "HBB",
+    "city_code": "0034",
+    "destination_count": 143,
+    "overnight_destination_count": 16,
+    "weekend_roundtrip_count": 13
+  },
+  {
+    "city": "济南",
+    "telecode": "JNK",
+    "city_code": "0602",
+    "destination_count": 142,
+    "overnight_destination_count": 26,
+    "weekend_roundtrip_count": 14
+  },
+  {
+    "city": "嘉兴",
+    "telecode": "JXH",
+    "city_code": "0902",
+    "destination_count": 141,
+    "overnight_destination_count": 32,
+    "weekend_roundtrip_count": 23
+  },
+  {
+    "city": "太原",
+    "telecode": "TYV",
+    "city_code": "0405",
+    "destination_count": 141,
+    "overnight_destination_count": 32,
+    "weekend_roundtrip_count": 20
+  },
+  {
+    "city": "西宁",
+    "telecode": "XNO",
+    "city_code": "2201",
+    "destination_count": 140,
+    "overnight_destination_count": 25,
+    "weekend_roundtrip_count": 15
+  },
+  {
+    "city": "渭南",
+    "telecode": "WNY",
+    "city_code": "2002",
+    "destination_count": 139,
+    "overnight_destination_count": 53,
+    "weekend_roundtrip_count": 27
+  },
+  {
+    "city": "菏泽",
+    "telecode": "HIK",
+    "city_code": "0621",
+    "destination_count": 139,
+    "overnight_destination_count": 44,
+    "weekend_roundtrip_count": 25
+  },
+  {
+    "city": "保定",
+    "telecode": "BDP",
+    "city_code": "0326",
+    "destination_count": 138,
+    "overnight_destination_count": 32,
+    "weekend_roundtrip_count": 23
+  },
+  {
+    "city": "葫芦岛",
+    "telecode": "HLD",
+    "city_code": "0237",
+    "destination_count": 138,
+    "overnight_destination_count": 36,
+    "weekend_roundtrip_count": 20
+  },
+  {
+    "city": "常州",
+    "telecode": "CZH",
+    "city_code": "0708",
+    "destination_count": 138,
+    "overnight_destination_count": 20,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "芜湖",
+    "telecode": "WHH",
+    "city_code": "0812",
+    "destination_count": 138,
+    "overnight_destination_count": 24,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "沧州",
+    "telecode": "COP",
+    "city_code": "0334",
+    "destination_count": 137,
+    "overnight_destination_count": 28,
+    "weekend_roundtrip_count": 21
+  },
+  {
+    "city": "开封",
+    "telecode": "KFF",
+    "city_code": "1211",
+    "destination_count": 136,
+    "overnight_destination_count": 39,
+    "weekend_roundtrip_count": 22
+  },
+  {
+    "city": "蚌埠",
+    "telecode": "BBH",
+    "city_code": "0807",
+    "destination_count": 136,
+    "overnight_destination_count": 39,
+    "weekend_roundtrip_count": 22
+  },
+  {
+    "city": "贵阳",
+    "telecode": "GIW",
+    "city_code": "1803",
+    "destination_count": 136,
+    "overnight_destination_count": 18,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "锦州",
+    "telecode": "JZD",
+    "city_code": "0228",
+    "destination_count": 134,
+    "overnight_destination_count": 38,
+    "weekend_roundtrip_count": 23
+  },
+  {
+    "city": "惠州",
+    "telecode": "HCQ",
+    "city_code": "1512",
+    "destination_count": 134,
+    "overnight_destination_count": 25,
+    "weekend_roundtrip_count": 15
+  },
+  {
+    "city": "衡水",
+    "telecode": "HSP",
+    "city_code": "0339",
+    "destination_count": 133,
+    "overnight_destination_count": 32,
+    "weekend_roundtrip_count": 20
+  },
+  {
+    "city": "聊城",
+    "telecode": "UCK",
+    "city_code": "0603",
+    "destination_count": 132,
+    "overnight_destination_count": 34,
+    "weekend_roundtrip_count": 23
+  },
+  {
+    "city": "赣州",
+    "telecode": "GZG",
+    "city_code": "1116",
+    "destination_count": 132,
+    "overnight_destination_count": 33,
+    "weekend_roundtrip_count": 20
+  },
+  {
+    "city": "泰安",
+    "telecode": "TMK",
+    "city_code": "0616",
+    "destination_count": 128,
+    "overnight_destination_count": 33,
+    "weekend_roundtrip_count": 18
+  },
+  {
+    "city": "吉安",
+    "telecode": "VAG",
+    "city_code": "1114",
+    "destination_count": 127,
+    "overnight_destination_count": 41,
+    "weekend_roundtrip_count": 17
+  },
+  {
+    "city": "合肥",
+    "telecode": "HFH",
+    "city_code": "0809",
+    "destination_count": 127,
+    "overnight_destination_count": 36,
+    "weekend_roundtrip_count": 14
+  },
+  {
+    "city": "大同",
+    "telecode": "DTV",
+    "city_code": "0401",
+    "destination_count": 127,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "南阳",
+    "telecode": "NFF",
+    "city_code": "1216",
+    "destination_count": 126,
+    "overnight_destination_count": 29,
+    "weekend_roundtrip_count": 17
+  },
+  {
+    "city": "新乡",
+    "telecode": "XXF",
+    "city_code": "1204",
+    "destination_count": 126,
+    "overnight_destination_count": 27,
+    "weekend_roundtrip_count": 13
+  },
+  {
+    "city": "黄冈",
+    "telecode": "KGN",
+    "city_code": "9026",
+    "destination_count": 122,
+    "overnight_destination_count": 21,
+    "weekend_roundtrip_count": 13
+  },
+  {
+    "city": "宝鸡",
+    "telecode": "BJY",
+    "city_code": "2005",
+    "destination_count": 121,
+    "overnight_destination_count": 36,
+    "weekend_roundtrip_count": 35
+  },
+  {
+    "city": "达州",
+    "telecode": "RXW",
+    "city_code": "1715",
+    "destination_count": 120,
+    "overnight_destination_count": 17,
+    "weekend_roundtrip_count": 13
+  },
+  {
+    "city": "漯河",
+    "telecode": "LON",
+    "city_code": "1218",
+    "destination_count": 120,
+    "overnight_destination_count": 24,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "安阳",
+    "telecode": "AYF",
+    "city_code": "1201",
+    "destination_count": 118,
+    "overnight_destination_count": 21,
+    "weekend_roundtrip_count": 14
+  },
+  {
+    "city": "怀化",
+    "telecode": "HHQ",
+    "city_code": "1403",
+    "destination_count": 117,
+    "overnight_destination_count": 27,
+    "weekend_roundtrip_count": 21
+  },
+  {
+    "city": "定西",
+    "telecode": "DSJ",
+    "city_code": "2124",
+    "destination_count": 117,
+    "overnight_destination_count": 23,
+    "weekend_roundtrip_count": 14
+  },
+  {
+    "city": "青岛",
+    "telecode": "QDK",
+    "city_code": "0614",
+    "destination_count": 117,
+    "overnight_destination_count": 18,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "随州",
+    "telecode": "SZN",
+    "city_code": "1310",
+    "destination_count": 117,
+    "overnight_destination_count": 23,
+    "weekend_roundtrip_count": 10
+  },
+  {
+    "city": "铁岭",
+    "telecode": "TLT",
+    "city_code": "0204",
+    "destination_count": 116,
+    "overnight_destination_count": 11,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "襄阳",
+    "telecode": "XFN",
+    "city_code": "1304",
+    "destination_count": 115,
+    "overnight_destination_count": 31,
+    "weekend_roundtrip_count": 16
+  },
+  {
+    "city": "孝感",
+    "telecode": "XGN",
+    "city_code": "1313",
+    "destination_count": 113,
+    "overnight_destination_count": 22,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "乌鲁木齐",
+    "telecode": "WAR",
+    "city_code": "2403",
+    "destination_count": 112,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "咸阳",
+    "telecode": "XYY",
+    "city_code": "2004",
+    "destination_count": 109,
+    "overnight_destination_count": 36,
+    "weekend_roundtrip_count": 18
+  },
+  {
+    "city": "德州",
+    "telecode": "DZP",
+    "city_code": "0601",
+    "destination_count": 109,
+    "overnight_destination_count": 21,
+    "weekend_roundtrip_count": 17
+  },
+  {
+    "city": "昆明",
+    "telecode": "KMM",
+    "city_code": "1902",
+    "destination_count": 108,
+    "overnight_destination_count": 11,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "南充",
+    "telecode": "NCW",
+    "city_code": "1720",
+    "destination_count": 108,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "嘉峪关",
+    "telecode": "JGJ",
+    "city_code": "2108",
+    "destination_count": 107,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 10
+  },
+  {
+    "city": "柳州",
+    "telecode": "LZZ",
+    "city_code": "1602",
+    "destination_count": 107,
+    "overnight_destination_count": 22,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "岳阳",
+    "telecode": "YYQ",
+    "city_code": "1404",
+    "destination_count": 106,
+    "overnight_destination_count": 31,
+    "weekend_roundtrip_count": 23
+  },
+  {
+    "city": "广元",
+    "telecode": "GYW",
+    "city_code": "1701",
+    "destination_count": 106,
+    "overnight_destination_count": 16,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "滁州",
+    "telecode": "CXH",
+    "city_code": "0808",
+    "destination_count": 106,
+    "overnight_destination_count": 23,
+    "weekend_roundtrip_count": 11
+  },
+  {
+    "city": "枣庄",
+    "telecode": "ZEK",
+    "city_code": "0628",
+    "destination_count": 106,
+    "overnight_destination_count": 26,
+    "weekend_roundtrip_count": 10
+  },
+  {
+    "city": "三门峡",
+    "telecode": "SMF",
+    "city_code": "1207",
+    "destination_count": 105,
+    "overnight_destination_count": 31,
+    "weekend_roundtrip_count": 15
+  },
+  {
+    "city": "河源",
+    "telecode": "VIQ",
+    "city_code": "1511",
+    "destination_count": 105,
+    "overnight_destination_count": 21,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "广安",
+    "telecode": "VJW",
+    "city_code": "1759",
+    "destination_count": 105,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "吐鲁番",
+    "telecode": "TFR",
+    "city_code": "2402",
+    "destination_count": 105,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "廊坊",
+    "telecode": "LJP",
+    "city_code": "0358",
+    "destination_count": 104,
+    "overnight_destination_count": 25,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "榆林",
+    "telecode": "ALY",
+    "city_code": "2015",
+    "destination_count": 104,
+    "overnight_destination_count": 17,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "天水",
+    "telecode": "TSJ",
+    "city_code": "2101",
+    "destination_count": 103,
+    "overnight_destination_count": 19,
+    "weekend_roundtrip_count": 16
+  },
+  {
+    "city": "齐齐哈尔",
+    "telecode": "QHX",
+    "city_code": "0007",
+    "destination_count": 103,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "湛江",
+    "telecode": "ZJZ",
+    "city_code": "1510",
+    "destination_count": 103,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "亳州",
+    "telecode": "BZH",
+    "city_code": "0802",
+    "destination_count": 102,
+    "overnight_destination_count": 19,
+    "weekend_roundtrip_count": 14
+  },
+  {
+    "city": "鞍山",
+    "telecode": "AST",
+    "city_code": "0213",
+    "destination_count": 102,
+    "overnight_destination_count": 22,
+    "weekend_roundtrip_count": 11
+  },
+  {
+    "city": "镇江",
+    "telecode": "ZJH",
+    "city_code": "0706",
+    "destination_count": 102,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "哈密",
+    "telecode": "HMR",
+    "city_code": "2401",
+    "destination_count": 102,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "潍坊",
+    "telecode": "WFK",
+    "city_code": "0607",
+    "destination_count": 102,
+    "overnight_destination_count": 14,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "许昌",
+    "telecode": "XCF",
+    "city_code": "1214",
+    "destination_count": 100,
+    "overnight_destination_count": 18,
+    "weekend_roundtrip_count": 11
+  },
+  {
+    "city": "南宁",
+    "telecode": "NNZ",
+    "city_code": "1607",
+    "destination_count": 100,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "娄底",
+    "telecode": "LDQ",
+    "city_code": "1412",
+    "destination_count": 98,
+    "overnight_destination_count": 36,
+    "weekend_roundtrip_count": 26
+  },
+  {
+    "city": "萍乡",
+    "telecode": "PXG",
+    "city_code": "1113",
+    "destination_count": 98,
+    "overnight_destination_count": 20,
+    "weekend_roundtrip_count": 14
+  },
+  {
+    "city": "中卫",
+    "telecode": "ZWJ",
+    "city_code": "2304",
+    "destination_count": 98,
+    "overnight_destination_count": 14,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "酒泉",
+    "telecode": "JQJ",
+    "city_code": "2107",
+    "destination_count": 98,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "温州",
+    "telecode": "RZH",
+    "city_code": "0920",
+    "destination_count": 97,
+    "overnight_destination_count": 16,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "松原",
+    "telecode": "VYT",
+    "city_code": "0138",
+    "destination_count": 97,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "六盘水",
+    "telecode": "UMW",
+    "city_code": "1806",
+    "destination_count": 97,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "商洛",
+    "telecode": "OLY",
+    "city_code": "2016",
+    "destination_count": 96,
+    "overnight_destination_count": 20,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "湘潭",
+    "telecode": "XTQ",
+    "city_code": "1410",
+    "destination_count": 95,
+    "overnight_destination_count": 31,
+    "weekend_roundtrip_count": 22
+  },
+  {
+    "city": "桂林",
+    "telecode": "GLZ",
+    "city_code": "1603",
+    "destination_count": 95,
+    "overnight_destination_count": 22,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "鹰潭",
+    "telecode": "YTG",
+    "city_code": "1105",
+    "destination_count": 94,
+    "overnight_destination_count": 28,
+    "weekend_roundtrip_count": 11
+  },
+  {
+    "city": "宜春",
+    "telecode": "YEG",
+    "city_code": "1112",
+    "destination_count": 94,
+    "overnight_destination_count": 25,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "张掖",
+    "telecode": "ZYJ",
+    "city_code": "2106",
+    "destination_count": 94,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "平顶山",
+    "telecode": "PEN",
+    "city_code": "1215",
+    "destination_count": 94,
+    "overnight_destination_count": 24,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "曲靖",
+    "telecode": "QJM",
+    "city_code": "1901",
+    "destination_count": 94,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "衢州",
+    "telecode": "QEH",
+    "city_code": "0916",
+    "destination_count": 93,
+    "overnight_destination_count": 23,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "宣城",
+    "telecode": "ECH",
+    "city_code": "0814",
+    "destination_count": 93,
+    "overnight_destination_count": 18,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "辽阳",
+    "telecode": "LYT",
+    "city_code": "0212",
+    "destination_count": 93,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "新余",
+    "telecode": "XUG",
+    "city_code": "1111",
+    "destination_count": 92,
+    "overnight_destination_count": 17,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "咸宁",
+    "telecode": "XNN",
+    "city_code": "1317",
+    "destination_count": 91,
+    "overnight_destination_count": 21,
+    "weekend_roundtrip_count": 15
+  },
+  {
+    "city": "驻马店",
+    "telecode": "ZDN",
+    "city_code": "1219",
+    "destination_count": 91,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 12
+  },
+  {
+    "city": "盘锦",
+    "telecode": "PVD",
+    "city_code": "0222",
+    "destination_count": 91,
+    "overnight_destination_count": 18,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "十堰",
+    "telecode": "SNN",
+    "city_code": "1301",
+    "destination_count": 90,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "永州",
+    "telecode": "AOQ",
+    "city_code": "1426",
+    "destination_count": 89,
+    "overnight_destination_count": 23,
+    "weekend_roundtrip_count": 15
+  },
+  {
+    "city": "丽水",
+    "telecode": "USH",
+    "city_code": "0919",
+    "destination_count": 89,
+    "overnight_destination_count": 14,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "银川",
+    "telecode": "YIJ",
+    "city_code": "2302",
+    "destination_count": 89,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "张家口",
+    "telecode": "ZMP",
+    "city_code": "0315",
+    "destination_count": 89,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "汉中",
+    "telecode": "HOY",
+    "city_code": "2007",
+    "destination_count": 88,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "鹤壁",
+    "telecode": "HAF",
+    "city_code": "1202",
+    "destination_count": 88,
+    "overnight_destination_count": 16,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "上饶",
+    "telecode": "SRG",
+    "city_code": "1106",
+    "destination_count": 87,
+    "overnight_destination_count": 24,
+    "weekend_roundtrip_count": 15
+  },
+  {
+    "city": "吴忠",
+    "telecode": "WVJ",
+    "city_code": "2313",
+    "destination_count": 86,
+    "overnight_destination_count": 11,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "宁波",
+    "telecode": "NGH",
+    "city_code": "0910",
+    "destination_count": 85,
+    "overnight_destination_count": 19,
+    "weekend_roundtrip_count": 10
+  },
+  {
+    "city": "淄博",
+    "telecode": "ZBK",
+    "city_code": "0605",
+    "destination_count": 85,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "蕲春",
+    "telecode": "QRN",
+    "city_code": "1340",
+    "destination_count": 84,
+    "overnight_destination_count": 20,
+    "weekend_roundtrip_count": 10
+  },
+  {
+    "city": "通辽",
+    "telecode": "TLD",
+    "city_code": "0507",
+    "destination_count": 83,
+    "overnight_destination_count": 8,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "玉林",
+    "telecode": "YLZ",
+    "city_code": "1606",
+    "destination_count": 83,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "贵港",
+    "telecode": "GGZ",
+    "city_code": "1605",
+    "destination_count": 83,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "临沂",
+    "telecode": "LVK",
+    "city_code": "0622",
+    "destination_count": 83,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "绵阳",
+    "telecode": "MYW",
+    "city_code": "1703",
+    "destination_count": 80,
+    "overnight_destination_count": 19,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "绥化",
+    "telecode": "SHB",
+    "city_code": "0015",
+    "destination_count": 80,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "湖州",
+    "telecode": "VZH",
+    "city_code": "0901",
+    "destination_count": 79,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "延安",
+    "telecode": "YWY",
+    "city_code": "2010",
+    "destination_count": 79,
+    "overnight_destination_count": 11,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "厦门",
+    "telecode": "XMS",
+    "city_code": "1010",
+    "destination_count": 78,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "德阳",
+    "telecode": "DYW",
+    "city_code": "1704",
+    "destination_count": 78,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "三明",
+    "telecode": "SVS",
+    "city_code": "1005",
+    "destination_count": 77,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "通化",
+    "telecode": "THL",
+    "city_code": "0135",
+    "destination_count": 76,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "烟台",
+    "telecode": "YAK",
+    "city_code": "0611",
+    "destination_count": 75,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "铜仁",
+    "telecode": "RDQ",
+    "city_code": "1843",
+    "destination_count": 73,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "扬州",
+    "telecode": "YLH",
+    "city_code": "0713",
+    "destination_count": 73,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "凯里",
+    "telecode": "KLW",
+    "city_code": "1801",
+    "destination_count": 71,
+    "overnight_destination_count": 8,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "福州",
+    "telecode": "FZS",
+    "city_code": "1004",
+    "destination_count": 71,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "大连",
+    "telecode": "DLT",
+    "city_code": "0220",
+    "destination_count": 69,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "日照",
+    "telecode": "RZK",
+    "city_code": "0623",
+    "destination_count": 69,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "营口",
+    "telecode": "YKT",
+    "city_code": "0216",
+    "destination_count": 69,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "宜昌",
+    "telecode": "YCN",
+    "city_code": "1307",
+    "destination_count": 68,
+    "overnight_destination_count": 30,
+    "weekend_roundtrip_count": 17
+  },
+  {
+    "city": "大庆",
+    "telecode": "DZX",
+    "city_code": "0037",
+    "destination_count": 68,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 10
+  },
+  {
+    "city": "浠水",
+    "telecode": "XZN",
+    "city_code": "1341",
+    "destination_count": 68,
+    "overnight_destination_count": 13,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "黄石",
+    "telecode": "HSN",
+    "city_code": "1316",
+    "destination_count": 68,
+    "overnight_destination_count": 16,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "西昌",
+    "telecode": "ECW",
+    "city_code": "1710",
+    "destination_count": 68,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "吕梁",
+    "telecode": "LHV",
+    "city_code": "9010",
+    "destination_count": 67,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "锡林郭勒",
+    "telecode": "XTC",
+    "city_code": "9098",
+    "destination_count": 66,
+    "overnight_destination_count": 11,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "都匀",
+    "telecode": "RYW",
+    "city_code": "1802",
+    "destination_count": 66,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "阳泉",
+    "telecode": "AQP",
+    "city_code": "0404",
+    "destination_count": 65,
+    "overnight_destination_count": 22,
+    "weekend_roundtrip_count": 11
+  },
+  {
+    "city": "佳木斯",
+    "telecode": "JMB",
+    "city_code": "0052",
+    "destination_count": 65,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "抚州",
+    "telecode": "FZG",
+    "city_code": "1121",
+    "destination_count": 64,
+    "overnight_destination_count": 18,
+    "weekend_roundtrip_count": 11
+  },
+  {
+    "city": "南通",
+    "telecode": "NUH",
+    "city_code": "0727",
+    "destination_count": 64,
+    "overnight_destination_count": 8,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "龙岩",
+    "telecode": "LYS",
+    "city_code": "1008",
+    "destination_count": 64,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乐山",
+    "telecode": "IVW",
+    "city_code": "1708",
+    "destination_count": 63,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "宜宾",
+    "telecode": "YKE",
+    "city_code": "1714",
+    "destination_count": 63,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "黔江",
+    "telecode": "QNW",
+    "city_code": "3129",
+    "destination_count": 62,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "昭通",
+    "telecode": "ZDW",
+    "city_code": "1908",
+    "destination_count": 62,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "涪陵",
+    "telecode": "FLW",
+    "city_code": "3107",
+    "destination_count": 61,
+    "overnight_destination_count": 8,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "海口",
+    "telecode": "VUQ",
+    "city_code": "2501",
+    "destination_count": 61,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "泰州",
+    "telecode": "UTH",
+    "city_code": "0767",
+    "destination_count": 60,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "呼伦贝尔",
+    "telecode": "AHX",
+    "city_code": "9096",
+    "destination_count": 60,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "马鞍山",
+    "telecode": "MAH",
+    "city_code": "0810",
+    "destination_count": 59,
+    "overnight_destination_count": 8,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "秀山",
+    "telecode": "ETW",
+    "city_code": "1780",
+    "destination_count": 58,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "淮南",
+    "telecode": "HAH",
+    "city_code": "0805",
+    "destination_count": 58,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "牡丹江",
+    "telecode": "MDB",
+    "city_code": "0044",
+    "destination_count": 58,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "茂名",
+    "telecode": "MDQ",
+    "city_code": "1509",
+    "destination_count": 58,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "清远",
+    "telecode": "QBQ",
+    "city_code": "1503",
+    "destination_count": 58,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "益阳",
+    "telecode": "AEQ",
+    "city_code": "1423",
+    "destination_count": 57,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "鄂尔多斯",
+    "telecode": "EEC",
+    "city_code": "0517",
+    "destination_count": 57,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "合川",
+    "telecode": "WKW",
+    "city_code": "3123",
+    "destination_count": 57,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "伊春",
+    "telecode": "YCB",
+    "city_code": "0016",
+    "destination_count": 56,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "忻州",
+    "telecode": "XXV",
+    "city_code": "0403",
+    "destination_count": 56,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白城",
+    "telecode": "BCT",
+    "city_code": "0102",
+    "destination_count": 55,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "鄂州",
+    "telecode": "ECN",
+    "city_code": "1315",
+    "destination_count": 55,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "淮北",
+    "telecode": "HRH",
+    "city_code": "0801",
+    "destination_count": 55,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "遂宁",
+    "telecode": "NIW",
+    "city_code": "1719",
+    "destination_count": 54,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "荆门",
+    "telecode": "JMN",
+    "city_code": "1305",
+    "destination_count": 52,
+    "overnight_destination_count": 14,
+    "weekend_roundtrip_count": 9
+  },
+  {
+    "city": "武穴",
+    "telecode": "WXN",
+    "city_code": "1320",
+    "destination_count": 52,
+    "overnight_destination_count": 11,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "临汾",
+    "telecode": "LFV",
+    "city_code": "0411",
+    "destination_count": 52,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "内江",
+    "telecode": "NJW",
+    "city_code": "1712",
+    "destination_count": 52,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阜新",
+    "telecode": "FOT",
+    "city_code": "0226",
+    "destination_count": 51,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "运城",
+    "telecode": "YNV",
+    "city_code": "0413",
+    "destination_count": 51,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "酉阳",
+    "telecode": "AFW",
+    "city_code": "1779",
+    "destination_count": 50,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "武隆",
+    "telecode": "WLW",
+    "city_code": "3130",
+    "destination_count": 50,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "遵义",
+    "telecode": "ZYE",
+    "city_code": "1807",
+    "destination_count": 50,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "吉林",
+    "telecode": "JLL",
+    "city_code": "0117",
+    "destination_count": 49,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "赤峰",
+    "telecode": "CID",
+    "city_code": "0508",
+    "destination_count": 48,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "晋中",
+    "telecode": "JZV",
+    "city_code": "5409",
+    "destination_count": 48,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "肇庆",
+    "telecode": "ZVQ",
+    "city_code": "1507",
+    "destination_count": 48,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "池州",
+    "telecode": "IYH",
+    "city_code": "0878",
+    "destination_count": 48,
+    "overnight_destination_count": 11,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "连云港",
+    "telecode": "UIH",
+    "city_code": "0704",
+    "destination_count": 47,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "海东",
+    "telecode": "LVO",
+    "city_code": "2206",
+    "destination_count": 47,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "攀枝花",
+    "telecode": "PRW",
+    "city_code": "1711",
+    "destination_count": 46,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "铜陵",
+    "telecode": "TJH",
+    "city_code": "0813",
+    "destination_count": 46,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "常德",
+    "telecode": "VGQ",
+    "city_code": "1422",
+    "destination_count": 45,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "华阴",
+    "telecode": "HDY",
+    "city_code": "2001",
+    "destination_count": 45,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "朔州",
+    "telecode": "SUV",
+    "city_code": "0402",
+    "destination_count": 45,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "恩施",
+    "telecode": "ESN",
+    "city_code": "1361",
+    "destination_count": 44,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "白银",
+    "telecode": "BXJ",
+    "city_code": "2103",
+    "destination_count": 43,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "邵阳",
+    "telecode": "SYQ",
+    "city_code": "1415",
+    "destination_count": 43,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "格尔木",
+    "telecode": "GRO",
+    "city_code": "2203",
+    "destination_count": 43,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "盐城",
+    "telecode": "AFH",
+    "city_code": "0739",
+    "destination_count": 42,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 8
+  },
+  {
+    "city": "乌海",
+    "telecode": "IAC",
+    "city_code": "0515",
+    "destination_count": 42,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "巴彦淖尔",
+    "telecode": "FMC",
+    "city_code": "9034",
+    "destination_count": 42,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "宿迁",
+    "telecode": "SQU",
+    "city_code": "0773",
+    "destination_count": 41,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "淮安",
+    "telecode": "AUH",
+    "city_code": "0752",
+    "destination_count": 41,
+    "overnight_destination_count": 12,
+    "weekend_roundtrip_count": 7
+  },
+  {
+    "city": "平凉",
+    "telecode": "PIJ",
+    "city_code": "2111",
+    "destination_count": 41,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "安顺",
+    "telecode": "ASW",
+    "city_code": "1805",
+    "destination_count": 41,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "武威",
+    "telecode": "WUJ",
+    "city_code": "2104",
+    "destination_count": 41,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "濮阳",
+    "telecode": "PYF",
+    "city_code": "1294",
+    "destination_count": 41,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "金昌",
+    "telecode": "JCJ",
+    "city_code": "2105",
+    "destination_count": 41,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "焦作",
+    "telecode": "JOF",
+    "city_code": "1205",
+    "destination_count": 40,
+    "overnight_destination_count": 10,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "固原",
+    "telecode": "GUJ",
+    "city_code": "2315",
+    "destination_count": 40,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "拉萨",
+    "telecode": "LSO",
+    "city_code": "2751",
+    "destination_count": 40,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "来宾",
+    "telecode": "UBZ",
+    "city_code": "1628",
+    "destination_count": 40,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "周口",
+    "telecode": "ZKN",
+    "city_code": "1221",
+    "destination_count": 39,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 6
+  },
+  {
+    "city": "彭水",
+    "telecode": "PHW",
+    "city_code": "1782",
+    "destination_count": 38,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "加格达奇",
+    "telecode": "JGX",
+    "city_code": "0003",
+    "destination_count": 38,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "六安",
+    "telecode": "UAH",
+    "city_code": "0819",
+    "destination_count": 36,
+    "overnight_destination_count": 15,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "荆州",
+    "telecode": "JBN",
+    "city_code": "1388",
+    "destination_count": 36,
+    "overnight_destination_count": 8,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "石嘴山",
+    "telecode": "OZJ",
+    "city_code": "2301",
+    "destination_count": 36,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "毕节",
+    "telecode": "BOE",
+    "city_code": "1848",
+    "destination_count": 34,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "陇南",
+    "telecode": "INJ",
+    "city_code": "9057",
+    "destination_count": 32,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "那曲",
+    "telecode": "NQO",
+    "city_code": "2756",
+    "destination_count": 32,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "抚顺",
+    "telecode": "FET",
+    "city_code": "0206",
+    "destination_count": 32,
+    "overnight_destination_count": 7,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "兴安",
+    "telecode": "ARX",
+    "city_code": "1646",
+    "destination_count": 31,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "綦江",
+    "telecode": "QDE",
+    "city_code": "3128",
+    "destination_count": 31,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "黑河",
+    "telecode": "HJB",
+    "city_code": "0009",
+    "destination_count": 30,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "三亚",
+    "telecode": "SEQ",
+    "city_code": "2509",
+    "destination_count": 30,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "东方",
+    "telecode": "UFQ",
+    "city_code": "2518",
+    "destination_count": 30,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乐东",
+    "telecode": "UQQ",
+    "city_code": "2511",
+    "destination_count": 30,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "内江南",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 30,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "安庆",
+    "telecode": "AQH",
+    "city_code": "0816",
+    "destination_count": 29,
+    "overnight_destination_count": 9,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "一步滩",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "俞冲",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "孔滩",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "宜宾南",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "小儿坪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "敬梓场",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "横江",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "王场",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "自贡",
+    "telecode": "ZGE",
+    "city_code": "1713",
+    "destination_count": 29,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "百色",
+    "telecode": "BIZ",
+    "city_code": "1610",
+    "destination_count": 28,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "临江溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "二道桥",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "于都",
+    "telecode": "YDG",
+    "city_code": "1169",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "兴义",
+    "telecode": "XRZ",
+    "city_code": "1808",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大关",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大山铺",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "小关溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "岔河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "彝良",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "昭通北",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "普洱渡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "沙沙坡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "滩头",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "田梁子",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "盐津",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "盐津北",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "苍坪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "豆沙关",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "邓家湾",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 28,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "张家界",
+    "telecode": "DIQ",
+    "city_code": "1421",
+    "destination_count": 27,
+    "overnight_destination_count": 6,
+    "weekend_roundtrip_count": 4
+  },
+  {
+    "city": "威海",
+    "telecode": "WKK",
+    "city_code": "0612",
+    "destination_count": 27,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "梧州",
+    "telecode": "WZZ",
+    "city_code": "1655",
+    "destination_count": 26,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "漳州",
+    "telecode": "ZUS",
+    "city_code": "1009",
+    "destination_count": 26,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "潼南",
+    "telecode": "TVW",
+    "city_code": "3122",
+    "destination_count": 26,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "灵武",
+    "telecode": "LNJ",
+    "city_code": "2311",
+    "destination_count": 26,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "贺州",
+    "telecode": "HXZ",
+    "city_code": "6618",
+    "destination_count": 26,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "喀什",
+    "telecode": "KSR",
+    "city_code": "2410",
+    "destination_count": 25,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "库尔勒",
+    "telecode": "KLR",
+    "city_code": "2408",
+    "destination_count": 25,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "下普雄",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乃托",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "代湾",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "共和",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "关村坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "凉红",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "刘沟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "南尔岗",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "埃岱",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "尼日",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "峨边",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "拉白",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "杨漩",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "柏村",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "沙湾",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "甘洛",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白果",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白石岩",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "苏雄",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "轸溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "金口河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "铁西",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "长治",
+    "telecode": "CZF",
+    "city_code": "0414",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阿寨",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "雅安",
+    "telecode": "YAE",
+    "city_code": "6740",
+    "destination_count": 25,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阿克苏",
+    "telecode": "ASR",
+    "city_code": "2409",
+    "destination_count": 24,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "吉首",
+    "telecode": "JIQ",
+    "city_code": "1402",
+    "destination_count": 24,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "本溪",
+    "telecode": "BXT",
+    "city_code": "0208",
+    "destination_count": 23,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "泸州",
+    "telecode": "LUE",
+    "city_code": "1787",
+    "destination_count": 23,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "济源",
+    "telecode": "JYF",
+    "city_code": "1206",
+    "destination_count": 22,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "丹东",
+    "telecode": "DUT",
+    "city_code": "0210",
+    "destination_count": 22,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "二连浩特",
+    "telecode": "RLC",
+    "city_code": "0509",
+    "destination_count": 22,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "德令哈",
+    "telecode": "DHO",
+    "city_code": "2202",
+    "destination_count": 22,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "七苏木",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "临江场",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乌兰哈达",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乌兰花",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "双凤驿",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "双石桥",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "古家沱",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "夏拉哈马",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大足",
+    "telecode": "FQW",
+    "city_code": "3118",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大陆号",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "安富镇",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "宝拉格",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "峰高铺",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "巴彦郭勒",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "平等",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "广顺场",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "德日斯图",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "朱杨溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "李市镇",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "柏林",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "查干特格",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "椑木镇",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "楚鲁图",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "永川",
+    "telecode": "WMW",
+    "city_code": "1718",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "江津",
+    "telecode": "LNE",
+    "city_code": "3124",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "油溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白沙",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白银哈尔",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "芦家村",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "茨坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "荣昌",
+    "telecode": "RQW",
+    "city_code": "6756",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "西里",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "贲红",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "赛乌苏",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "迎祥街",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "郭尔奔敖包",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "金刚沱",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "锡林呼都嘎",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "长河碥",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阿贵图",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "齐哈日格图",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 22,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "七龙星",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "三元坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "三江",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "九龙塘",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "元田坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "夏坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大河坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "太白",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "娄山关",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "新场",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "木竹河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "松坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桐梓",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "民福寺",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "汇塘河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "红花园",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "蒙渡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "赶水",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "高炉子",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 21,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "眉山",
+    "telecode": "MSW",
+    "city_code": "6711",
+    "destination_count": 20,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "莆田",
+    "telecode": "PTS",
+    "city_code": "1032",
+    "destination_count": 19,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "阿图什",
+    "telecode": "ATR",
+    "city_code": "2411",
+    "destination_count": 19,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "三道营",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "上普雄",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "东兴",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乐武",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乐跃",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "八苏木",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "公积坂",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "冕山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "十八台",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "堡子湾",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "姑家堡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "孤山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "尔赛河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "尼波",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "弯坵",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "新凉",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "新安庄",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "枣子林",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桐子林",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "民族",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "永郎",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "沙马拉达",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "瓦祖",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白山",
+    "telecode": "HJL",
+    "city_code": "0136",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "福生庄",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "米易",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "红峰",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "红砂坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "美岱召",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "联合乡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "苏集",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "蒲坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "西昌南",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "陶思浩",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "马盖图",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 19,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "河池",
+    "telecode": "HIZ",
+    "city_code": "1601",
+    "destination_count": 18,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "铁门关",
+    "telecode": "XAR",
+    "city_code": "9089",
+    "destination_count": 18,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "景德镇",
+    "telecode": "JCG",
+    "city_code": "1107",
+    "destination_count": 18,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "长汀",
+    "telecode": "CES",
+    "city_code": "1053",
+    "destination_count": 18,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "铜鼓溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 17,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "中嘴",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大雅河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "林口",
+    "telecode": "LKB",
+    "city_code": "0030",
+    "destination_count": 16,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "楚雄",
+    "telecode": "CUM",
+    "city_code": "1905",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "水洞",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "洛碛",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白涛",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "长寿",
+    "telecode": "EFW",
+    "city_code": "3127",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "鸭园",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 16,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "中山",
+    "telecode": "ZSQ",
+    "city_code": "1581",
+    "destination_count": 15,
+    "overnight_destination_count": 5,
+    "weekend_roundtrip_count": 5
+  },
+  {
+    "city": "珠海",
+    "telecode": "ZHQ",
+    "city_code": "1567",
+    "destination_count": 15,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "佟家",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "保家楼",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "劲松",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "叆河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "古城子",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "古源",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大堡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大扬气",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "天桥",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "天桥沟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "庙阳",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "新天",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "松树林",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桓龙湖",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "泔溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "石城",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "翠峰",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "边沟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "郁山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "铁佛寺",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "雅河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "鱼泉",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "龙池",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 15,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "万州",
+    "telecode": "WYW",
+    "city_code": "3102",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "塔尔根",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "塔源",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大乌苏",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "梁平",
+    "telecode": "UQW",
+    "city_code": "3116",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "泉州",
+    "telecode": "QYS",
+    "city_code": "1014",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "盘古",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "碧州",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "绣峰",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "翠岗",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "聂河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 14,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阳江",
+    "telecode": "WRQ",
+    "city_code": "1529",
+    "destination_count": 13,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "南平",
+    "telecode": "NOS",
+    "city_code": "1002",
+    "destination_count": 13,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "喇嘛山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 13,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "晋城",
+    "telecode": "JCF",
+    "city_code": "0415",
+    "destination_count": 13,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "承德",
+    "telecode": "CDP",
+    "city_code": "0309",
+    "destination_count": 12,
+    "overnight_destination_count": 3,
+    "weekend_roundtrip_count": 3
+  },
+  {
+    "city": "六个鸡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "加劳",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "宝老山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桐木寨",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "水花",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "羊坪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "蕉溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "辽源",
+    "telecode": "LYL",
+    "city_code": "0122",
+    "destination_count": 12,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "锦和",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "青溪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "黄平",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 12,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "鸡西",
+    "telecode": "JXB",
+    "city_code": "0026",
+    "destination_count": 11,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "仙人桥",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "哈尔盖",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大柴旦东",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "天峻",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "察尔汗",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "延边",
+    "telecode": "BEL",
+    "city_code": "9097",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "松树镇",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "柯柯",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "氡泉",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "江源",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "泉阳",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "海北州",
+    "telecode": "MYO",
+    "city_code": "2248",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "海西州",
+    "telecode": "WIO",
+    "city_code": "9041",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "砬子河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "达布逊",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "锡铁山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "露水河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "青沟子",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "黄泥崴子",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 11,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "东营",
+    "telecode": "DPK",
+    "city_code": "0697",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "凉水井",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "建宁",
+    "telecode": "JCS",
+    "city_code": "1061",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "昭通南",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "李子沟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "梅花山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "潮州",
+    "telecode": "CKQ",
+    "city_code": "1515",
+    "destination_count": 10,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "花土坡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "迤那",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "黄山",
+    "telecode": "HKH",
+    "city_code": "0815",
+    "destination_count": 10,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "七台河",
+    "telecode": "QTB",
+    "city_code": "0023",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乌拉山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乌海北",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "亚河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "哈业胡同",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "四分滩",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "太阳沟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "头道桥",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "学庄",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "峰洞",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "扎罗木得",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "打羊",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "星朗",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "朱石寨",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "杭锦旗",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "松岭",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "林子头",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "果松",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桦南",
+    "telecode": "HNB",
+    "city_code": "0028",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "甲猫",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "申家店",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "白彦花",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "石人",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "石湖",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "老岭",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "老营",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "菇园",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "虎山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "西阳岔",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "道清",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "铁厂",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阳岔",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "高谷",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "黄柏",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 9,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "佛山",
+    "telecode": "FSQ",
+    "city_code": "1506",
+    "destination_count": 8,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "庆阳",
+    "telecode": "QOJ",
+    "city_code": "2141",
+    "destination_count": 8,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "和田",
+    "telecode": "VTR",
+    "city_code": "2419",
+    "destination_count": 8,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "加查",
+    "telecode": "JIO",
+    "city_code": "9102",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "山南",
+    "telecode": "SAO",
+    "city_code": "2753",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "扎囊",
+    "telecode": "ZNO",
+    "city_code": "2719",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "朗县",
+    "telecode": "LIO",
+    "city_code": "9103",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "林芝",
+    "telecode": "LZO",
+    "city_code": "2754",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桑日",
+    "telecode": "SRO",
+    "city_code": "9101",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "滨州",
+    "telecode": "BIK",
+    "city_code": "0690",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "米林",
+    "telecode": "MIO",
+    "city_code": "9105",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "虎尔虎拉",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "贡嘎",
+    "telecode": "GGO",
+    "city_code": "2723",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "连珠山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "鹤岗",
+    "telecode": "HGB",
+    "city_code": "0018",
+    "destination_count": 8,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "哈日努拉",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "东阳关",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "伊宁",
+    "telecode": "YMR",
+    "city_code": "2482",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "北舍",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "南峧",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "哈力图",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "哈达阳",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "坝梁",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "天门",
+    "telecode": "TKN",
+    "city_code": "1378",
+    "destination_count": 7,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "常村",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "新固镇",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "明安",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "朝阳村",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "漫流河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "瓦窑坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "石河子",
+    "telecode": "SZR",
+    "city_code": "2405",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "石门村",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "老羊壕",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "西斗铺",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "门达",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 7,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "二龙屯",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 2
+  },
+  {
+    "city": "不冻泉",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "江门",
+    "telecode": "JOQ",
+    "city_code": "1541",
+    "destination_count": 6,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "沱沱河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "刘征",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "北牟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "口头",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "塔城",
+    "telecode": "TZR",
+    "city_code": "2413",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "昌吉",
+    "telecode": "MSR",
+    "city_code": "2404",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "曲家店",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "柳家庄",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "欧里",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "西桐古",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "赫尔洪得",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "钱家店",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "雁石坪",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "青铜峡",
+    "telecode": "DBJ",
+    "city_code": "2303",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "马海",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "黄羊湾",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 6,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "巴音郭楞蒙古自治州",
+    "telecode": "JSR",
+    "city_code": "0164",
+    "destination_count": 5,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "三汇镇",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "克拉玛依",
+    "telecode": "KHR",
+    "city_code": "2436",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "原林",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "完工",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "岩山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "巴中",
+    "telecode": "IEW",
+    "city_code": "9014",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "柳毛",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "汇流河",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "沟口",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "渡市",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "煤田",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "牧原",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阿勒泰",
+    "telecode": "AUR",
+    "city_code": "2424",
+    "destination_count": 5,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "雅鲁",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "鱼卡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 5,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "博乐",
+    "telecode": "BER",
+    "city_code": "2407",
+    "destination_count": 4,
+    "overnight_destination_count": 1,
+    "weekend_roundtrip_count": 1
+  },
+  {
+    "city": "乌固诺尔",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "兰岭",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "凯北",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "双鸭山",
+    "telecode": "SSB",
+    "city_code": "0020",
+    "destination_count": 4,
+    "overnight_destination_count": 2,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "台州",
+    "telecode": "TEU",
+    "city_code": "0946",
+    "destination_count": 4,
+    "overnight_destination_count": 4,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "哈克",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大柴旦",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "姚千户屯",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "平罗",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "杨木",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "柳沟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桃映",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桥湾",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "梅江",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "玉门",
+    "telecode": "DWJ",
+    "city_code": "2109",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "西大滩",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "长发屯",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "阿拉善",
+    "telecode": "EJC",
+    "city_code": "9099",
+    "destination_count": 4,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "兴安岭",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 3,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "播明",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 3,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "桥头",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 3,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "猴山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 3,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "舍伯吐",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 3,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "蒲城",
+    "telecode": "CZY",
+    "city_code": "2053",
+    "destination_count": 3,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "长虹",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 3,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "三家子",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "上谷",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "乌图美仁",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "古城",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大同东",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "大青沟",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "宁德",
+    "telecode": "NES",
+    "city_code": "1023",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "密山西",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "富平",
+    "telecode": "FPY",
+    "city_code": "2050",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "恒地营",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "永和",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "玉溪",
+    "telecode": "AXM",
+    "city_code": "1904",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "石门子",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "茫崖",
+    "telecode": "HTO",
+    "city_code": "2234",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "蒙自",
+    "telecode": "MZM",
+    "city_code": "1955",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "高头",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 2,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "包头北",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "塘豹",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "崇信",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "崇左",
+    "telecode": "CZZ",
+    "city_code": "1615",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "敖头",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "福临堡",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "花楼坝",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "蒋村",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "闹海营",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  },
+  {
+    "city": "青水山",
+    "telecode": "",
+    "city_code": "",
+    "destination_count": 1,
+    "overnight_destination_count": 0,
+    "weekend_roundtrip_count": 0
+  }
+]

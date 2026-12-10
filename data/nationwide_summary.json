@@ -1,0 +1,185 @@
+{
+  "generated_at": "2026-12-03T12:30:15",
+  "train_date": "2026-12-06",
+  "effective_sleeper_trains": 1584,
+  "by_type": {
+    "D": 153,
+    "N": 124,
+    "V": 1138,
+    "Z": 169
+  },
+  "skipped_daytime_d_trains": 155,
+  "covered_departure_cities": 677,
+  "total_directed_city_pairs": 30410,
+  "total_overnight_directed_pairs": 4862,
+  "top_20_hub_cities": [
+    {
+      "city": "北京",
+      "telecode": "BJP",
+      "city_code": "0357",
+      "destination_count": 245,
+      "overnight_destination_count": 111,
+      "weekend_roundtrip_count": 86
+    },
+    {
+      "city": "石家庄",
+      "telecode": "SJP",
+      "city_code": "0365",
+      "destination_count": 215,
+      "overnight_destination_count": 76,
+      "weekend_roundtrip_count": 41
+    },
+    {
+      "city": "郑州",
+      "telecode": "ZZF",
+      "city_code": "1222",
+      "destination_count": 207,
+      "overnight_destination_count": 88,
+      "weekend_roundtrip_count": 43
+    },
+    {
+      "city": "西安",
+      "telecode": "XAY",
+      "city_code": "2003",
+      "destination_count": 200,
+      "overnight_destination_count": 67,
+      "weekend_roundtrip_count": 47
+    },
+    {
+      "city": "上海",
+      "telecode": "SHH",
+      "city_code": "0712",
+      "destination_count": 196,
+      "overnight_destination_count": 58,
+      "weekend_roundtrip_count": 48
+    },
+    {
+      "city": "广州",
+      "telecode": "GZQ",
+      "city_code": "1502",
+      "destination_count": 190,
+      "overnight_destination_count": 46,
+      "weekend_roundtrip_count": 37
+    },
+    {
+      "city": "南昌",
+      "telecode": "NCG",
+      "city_code": "1104",
+      "destination_count": 186,
+      "overnight_destination_count": 56,
+      "weekend_roundtrip_count": 44
+    },
+    {
+      "city": "杭州",
+      "telecode": "HZH",
+      "city_code": "0904",
+      "destination_count": 186,
+      "overnight_destination_count": 52,
+      "weekend_roundtrip_count": 37
+    },
+    {
+      "city": "沈阳",
+      "telecode": "SYT",
+      "city_code": "0205",
+      "destination_count": 186,
+      "overnight_destination_count": 27,
+      "weekend_roundtrip_count": 23
+    },
+    {
+      "city": "武汉",
+      "telecode": "WHN",
+      "city_code": "1314",
+      "destination_count": 185,
+      "overnight_destination_count": 44,
+      "weekend_roundtrip_count": 37
+    },
+    {
+      "city": "徐州",
+      "telecode": "XCH",
+      "city_code": "0701",
+      "destination_count": 184,
+      "overnight_destination_count": 60,
+      "weekend_roundtrip_count": 30
+    },
+    {
+      "city": "信阳",
+      "telecode": "XUN",
+      "city_code": "1220",
+      "destination_count": 183,
+      "overnight_destination_count": 51,
+      "weekend_roundtrip_count": 25
+    },
+    {
+      "city": "呼和浩特",
+      "telecode": "HHC",
+      "city_code": "0511",
+      "destination_count": 179,
+      "overnight_destination_count": 28,
+      "weekend_roundtrip_count": 15
+    },
+    {
+      "city": "天津",
+      "telecode": "TJP",
+      "city_code": "0359",
+      "destination_count": 177,
+      "overnight_destination_count": 50,
+      "weekend_roundtrip_count": 27
+    },
+    {
+      "city": "重庆",
+      "telecode": "CQW",
+      "city_code": "1717",
+      "destination_count": 175,
+      "overnight_destination_count": 29,
+      "weekend_roundtrip_count": 19
+    },
+    {
+      "city": "株洲",
+      "telecode": "ZZQ",
+      "city_code": "1408",
+      "destination_count": 171,
+      "overnight_destination_count": 49,
+      "weekend_roundtrip_count": 36
+    },
+    {
+      "city": "衡阳",
+      "telecode": "HYQ",
+      "city_code": "1416",
+      "destination_count": 170,
+      "overnight_destination_count": 46,
+      "weekend_roundtrip_count": 35
+    },
+    {
+      "city": "南京",
+      "telecode": "NJH",
+      "city_code": "0705",
+      "destination_count": 167,
+      "overnight_destination_count": 33,
+      "weekend_roundtrip_count": 21
+    },
+    {
+      "city": "唐山",
+      "telecode": "TSP",
+      "city_code": "0304",
+      "destination_count": 167,
+      "overnight_destination_count": 39,
+      "weekend_roundtrip_count": 21
+    },
+    {
+      "city": "长春",
+      "telecode": "CCT",
+      "city_code": "0110",
+      "destination_count": 163,
+      "overnight_destination_count": 16,
+      "weekend_roundtrip_count": 8
+    }
+  ],
+  "nanjing_stats": {
+    "city": "南京",
+    "telecode": "NJH",
+    "city_code": "0705",
+    "destination_count": 167,
+    "overnight_destination_count": 33,
+    "weekend_roundtrip_count": 21
+  }
+}

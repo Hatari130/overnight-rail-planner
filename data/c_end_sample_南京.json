@@ -1,0 +1,297 @@
+{
+  "meta": {
+    "generated_at": "2026-12-03T12:23:18",
+    "train_date": "2026-12-06",
+    "source_city": "南京",
+    "source_telecode": "NJH",
+    "stops_crawled_trains": 180,
+    "total_nationwide_sleeper_candidates": 1431,
+    "by_prefix": {
+      "Z": 169,
+      "N": 124,
+      "V": 1138
+    }
+  },
+  "destinations": [
+    {
+      "to_city": "秦皇岛",
+      "to_telecode": "QTP",
+      "train_count": 2,
+      "has_overnight_ideal": true,
+      "min_yw_price": 280.5,
+      "trains": [
+        {
+          "train_code": "Z173",
+          "train_no": "550000Z17203",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "秦皇岛",
+          "depart_time": "22:27",
+          "arrive_time": "10:33",
+          "day_span": 1,
+          "duration_min": 726,
+          "is_overnight_ideal": true,
+          "display_code": "Z172",
+          "yw_price": 280.5,
+          "rw_price": 438.5,
+          "yz_price": 163.5
+        },
+        {
+          "train_code": "Z177",
+          "train_no": "560000Z1760A",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "秦皇岛",
+          "depart_time": "18:32",
+          "arrive_time": "07:09",
+          "day_span": 1,
+          "duration_min": 757,
+          "is_overnight_ideal": true,
+          "display_code": "Z176",
+          "yw_price": 280.5,
+          "rw_price": 438.5,
+          "yz_price": 163.5
+        }
+      ]
+    },
+    {
+      "to_city": "天津",
+      "to_telecode": "TJP",
+      "train_count": 2,
+      "has_overnight_ideal": true,
+      "min_yw_price": 222.5,
+      "trains": [
+        {
+          "train_code": "Z173",
+          "train_no": "550000Z17203",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "天津西",
+          "depart_time": "22:27",
+          "arrive_time": "07:15",
+          "day_span": 1,
+          "duration_min": 528,
+          "is_overnight_ideal": true,
+          "display_code": "Z172",
+          "yw_price": 222.5,
+          "rw_price": 348.5,
+          "yz_price": 128.5
+        },
+        {
+          "train_code": "Z177",
+          "train_no": "560000Z1760A",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "天津",
+          "depart_time": "18:32",
+          "arrive_time": "04:11",
+          "day_span": 1,
+          "duration_min": 579,
+          "is_overnight_ideal": false,
+          "display_code": "Z176",
+          "yw_price": 232.5,
+          "rw_price": 360.5,
+          "yz_price": 135.5
+        }
+      ]
+    },
+    {
+      "to_city": "唐山",
+      "to_telecode": "TSP",
+      "train_count": 2,
+      "has_overnight_ideal": true,
+      "min_yw_price": 244.5,
+      "trains": [
+        {
+          "train_code": "Z173",
+          "train_no": "550000Z17203",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "唐山",
+          "depart_time": "22:27",
+          "arrive_time": "08:55",
+          "day_span": 1,
+          "duration_min": 628,
+          "is_overnight_ideal": true,
+          "display_code": "Z172",
+          "yw_price": 244.5,
+          "rw_price": 381.5,
+          "yz_price": 141.5
+        },
+        {
+          "train_code": "Z177",
+          "train_no": "560000Z1760A",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "唐山",
+          "depart_time": "18:32",
+          "arrive_time": "05:34",
+          "day_span": 1,
+          "duration_min": 662,
+          "is_overnight_ideal": true,
+          "display_code": "Z176",
+          "yw_price": 244.5,
+          "rw_price": 381.5,
+          "yz_price": 141.5
+        }
+      ]
+    },
+    {
+      "to_city": "沧州",
+      "to_telecode": "COP",
+      "train_count": 2,
+      "has_overnight_ideal": true,
+      "min_yw_price": 200.0,
+      "trains": [
+        {
+          "train_code": "Z173",
+          "train_no": "550000Z17203",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "沧州",
+          "depart_time": "22:27",
+          "arrive_time": "06:03",
+          "day_span": 1,
+          "duration_min": 456,
+          "is_overnight_ideal": true,
+          "display_code": "Z172",
+          "yw_price": 200.0,
+          "rw_price": 312.0,
+          "yz_price": 115.0
+        },
+        {
+          "train_code": "Z177",
+          "train_no": "560000Z1760A",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "沧州",
+          "depart_time": "18:32",
+          "arrive_time": "02:45",
+          "day_span": 1,
+          "duration_min": 493,
+          "is_overnight_ideal": false,
+          "display_code": "Z176",
+          "yw_price": 200.0,
+          "rw_price": 312.0,
+          "yz_price": 115.0
+        }
+      ]
+    },
+    {
+      "to_city": "南昌",
+      "to_telecode": "NCG",
+      "train_count": 2,
+      "has_overnight_ideal": true,
+      "min_yw_price": 144.0,
+      "trains": [
+        {
+          "train_code": "N151",
+          "train_no": "540000N15100",
+          "train_type": "N",
+          "from_station": "南京",
+          "to_station": "南昌",
+          "depart_time": "13:55",
+          "arrive_time": "22:33",
+          "day_span": 0,
+          "duration_min": 518,
+          "is_overnight_ideal": false,
+          "display_code": "N151",
+          "yw_price": 144.0,
+          "rw_price": 222.0,
+          "yz_price": 81.0
+        },
+        {
+          "train_code": "N328",
+          "train_no": "550000N32800",
+          "train_type": "N",
+          "from_station": "南京",
+          "to_station": "南昌",
+          "depart_time": "19:27",
+          "arrive_time": "06:46",
+          "day_span": 1,
+          "duration_min": 679,
+          "is_overnight_ideal": true,
+          "display_code": "N325",
+          "yw_price": 144.0,
+          "rw_price": 222.0,
+          "yz_price": 81.0
+        }
+      ]
+    },
+    {
+      "to_city": "西安",
+      "to_telecode": "XAY",
+      "train_count": 1,
+      "has_overnight_ideal": true,
+      "min_yw_price": 261.5,
+      "trains": [
+        {
+          "train_code": "Z165",
+          "train_no": "550000Z16408",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "西安",
+          "depart_time": "21:19",
+          "arrive_time": "09:19",
+          "day_span": 1,
+          "duration_min": 720,
+          "is_overnight_ideal": true,
+          "display_code": "Z164",
+          "yw_price": 261.5,
+          "rw_price": 409.5,
+          "yz_price": 152.5
+        }
+      ]
+    },
+    {
+      "to_city": "咸阳",
+      "to_telecode": "XYY",
+      "train_count": 1,
+      "has_overnight_ideal": true,
+      "min_yw_price": 261.5,
+      "trains": [
+        {
+          "train_code": "Z165",
+          "train_no": "550000Z16408",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "咸阳",
+          "depart_time": "21:19",
+          "arrive_time": "09:42",
+          "day_span": 1,
+          "duration_min": 743,
+          "is_overnight_ideal": true,
+          "display_code": "Z164",
+          "yw_price": 261.5,
+          "rw_price": 409.5,
+          "yz_price": 152.5
+        }
+      ]
+    },
+    {
+      "to_city": "宝鸡",
+      "to_telecode": "BJY",
+      "train_count": 1,
+      "has_overnight_ideal": true,
+      "min_yw_price": 288.5,
+      "trains": [
+        {
+          "train_code": "Z165",
+          "train_no": "550000Z16408",
+          "train_type": "Z",
+          "from_station": "南京",
+          "to_station": "宝鸡",
+          "depart_time": "21:19",
+          "arrive_time": "10:59",
+          "day_span": 1,
+          "duration_min": 820,
+          "is_overnight_ideal": true,
+          "display_code": "Z164",
+          "yw_price": 288.5,
+          "rw_price": 450.5,
+          "yz_price": 168.5
+        }
+      ]
+    }
+  ]
+}

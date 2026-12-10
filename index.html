@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>追火车 · 睡一觉换一座城</title>
+  <!-- Use fast China-accessible mirror for Noto Serif SC / Noto Sans SC / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.loli.net" crossorigin />
+  <link href="https://fonts.loli.net/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=19" />
+</head>
+<body>
+  <!-- Full-Bleed 100vw × 100vh Interactive Map Canvas -->
+  <main class="map-viewport" aria-label="全国卧铺手绘地图">
+    <canvas id="watercolorMapCanvas"></canvas>
+
+    <!-- Floating Map Tooltip -->
+    <div id="mapTooltip" class="map-tooltip hidden" role="status"></div>
+
+    <!-- Top Floating Command Pill -->
+    <header class="floating-topbar">
+      <div class="brand" title="追火车 · 睡一觉换一座城">
+        <svg class="brand-emblem" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+          <circle cx="22" cy="22" r="20" fill="var(--bg-paper)" stroke="var(--ink-border)" stroke-width="1.5"/>
+          <path d="M13 20 L11 10 L19 15 Z" fill="var(--ink-main)"/>
+          <path d="M31 20 L33 10 L25 15 Z" fill="var(--ink-main)"/>
+          <ellipse cx="22" cy="23.5" rx="10.2" ry="8.8" fill="var(--ink-main)"/>
+          <circle cx="18" cy="23" r="2.1" fill="#FFFDF8"/>
+          <circle cx="26" cy="23" r="2.1" fill="#FFFDF8"/>
+          <circle cx="18.4" cy="23" r="1.05" fill="#2A1E17"/>
+          <circle cx="26.4" cy="23" r="1.05" fill="#2A1E17"/>
+          <path d="M22 14.5 L16 11.5 L17.5 16.5 Z" fill="var(--terracotta)"/>
+          <path d="M22 14.5 L28 11.5 L26.5 16.5 Z" fill="var(--terracotta)"/>
+          <circle cx="22" cy="14.5" r="1.9" fill="#E36D56"/>
+        </svg>
+        <h1>追火车</h1>
+      </div>
+
+      <span class="bar-divider" aria-hidden="true"></span>
+
+      <!-- Origin City Selector -->
+      <div class="origin-picker-wrap">
+        <button id="originPickerBtn" class="origin-btn" type="button" aria-haspopup="dialog">
+          <strong id="originCityLabel">南京</strong>
+          <span id="originCodeLabel" class="mono-tag">NJH</span>
+          <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div id="originPopover" class="origin-popover hidden" role="dialog" aria-label="选择出发城市">
+          <div class="popover-search">
+            <svg viewBox="0 0 20 20" fill="none" class="search-ico"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="originSearchInput" type="text" placeholder="搜全国 677 个出发城市..." autocomplete="off" />
+          </div>
+          <div class="popover-section-title">热门枢纽</div>
+          <div id="hotOriginChips" class="hot-chips"></div>
+          <div class="popover-section-title">全部出发城市 <span id="originCountBadge" class="muted-count">677 城</span></div>
+          <div id="originCityList" class="origin-city-list"></div>
+        </div>
+      </div>
+
+      <span class="bar-divider" aria-hidden="true"></span>
+
+      <!-- 5 Modes -->
+      <nav class="mode-tabs" role="tablist" aria-label="出行模式">
+        <button class="mode-tab active" data-mode="overnight" role="tab" aria-selected="true">睡一觉到</button>
+        <button class="mode-tab" data-mode="weekend" role="tab" aria-selected="false">周末往返</button>
+        <button class="mode-tab" data-mode="all" role="tab" aria-selected="false">全部直达</button>
+        <button class="mode-tab" data-mode="epic" role="tab" aria-selected="false">史诗长线</button>
+        <button class="mode-tab mode-tab-loop" data-mode="loop" role="tab" aria-selected="false">多日环线</button>
+      </nav>
+
+      <span class="bar-divider" aria-hidden="true"></span>
+
+      <!-- Date & Theme -->
+      <div class="topbar-right">
+        <label class="date-pill" title="出发日期（自动同步至 12306 查票链接）">
+          <input id="travelDateInput" type="date" />
+        </label>
+        <button id="themeToggleBtn" class="theme-btn" type="button" title="切换晴昼 / 夜车模式">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Floating Editorial Island (Collapsible) -->
+    <aside id="leftIsland" class="floating-left-island">
+      <button id="collapseIslandBtn" class="island-collapse-tab" type="button" title="收起 / 展开侧边栏">‹</button>
+
+      <!-- DIRECT EXPLORATION VIEW -->
+      <section id="directView" class="panel-view">
+        <div class="panel-head">
+          <p id="storyHeadline" class="story-headline">从 <strong>南京</strong> 睡一觉，可达 <strong class="accent-num">33</strong> 城</p>
+          <div class="panel-head-actions">
+            <button id="randomDestBtn" class="icon-pill-btn" type="button" title="随机挑一座城">随缘</button>
+            <button id="toggleFilterBtn" class="icon-pill-btn" type="button" aria-expanded="false">
+              <span>筛选</span>
+              <span id="activeFilterBadge" class="filter-dot hidden"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="quick-bar">
+          <div class="dest-search-wrap">
+            <svg viewBox="0 0 20 20" fill="none" class="search-ico"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="destSearchInput" type="text" placeholder="搜目的地城市或车次..." autocomplete="off" />
+          </div>
+          <select id="sortSelect" class="warm-select" aria-label="排序方式">
+            <option value="recommend">推荐</option>
+            <option value="price">低价</option>
+            <option value="duration">省时</option>
+          </select>
+        </div>
+
+        <!-- Collapsible Filters -->
+        <div id="filterDrawer" class="filter-box hidden">
+          <div class="filter-row filter-row-mid">
+            <div class="seg-group" id="trainTypeGroup" role="group" aria-label="车种筛选">
+              <button class="seg-btn active" data-type="all" type="button">全部</button>
+              <button class="seg-btn" data-type="znv" type="button">绿皮</button>
+              <button class="seg-btn" data-type="d" type="button">动卧</button>
+            </div>
+            <div class="budget-wrap">
+              <span class="budget-label">硬卧 <strong id="budgetValueLabel">不限</strong></span>
+              <input id="budgetSlider" type="range" min="100" max="850" step="25" value="850" />
+            </div>
+          </div>
+          <div class="filter-row filter-toggles">
+            <label class="warm-toggle" id="lateNightToggleWrap" title="放宽至 17:00–次日 01:00 发车">
+              <input id="includeLateNight" type="checkbox" />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">含凌晨车 <em id="lateNightHint"></em></span>
+            </label>
+            <label class="warm-toggle" title="隐藏小于 5 小时的短途">
+              <input id="filterShort" type="checkbox" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">过滤 &lt;5h</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="storySubline" class="subtle-note">18:00–23:59 发车 · 次日 05:30–11:30 到达</div>
+
+        <!-- Clean Flat Editorial List -->
+        <div id="destCardList" class="card-list" role="list"></div>
+      </section>
+
+      <!-- MULTI-DAY LOOP PLANNER VIEW -->
+      <section id="loopView" class="panel-view hidden">
+        <div class="panel-head">
+          <p class="story-headline"><strong id="loopOriginName">南京</strong> · 卧铺环线</p>
+          <div class="panel-head-actions">
+            <button id="shuffleLoopBtn" class="icon-pill-btn" type="button">换一批</button>
+          </div>
+        </div>
+
+        <div class="loop-controls">
+          <div class="seg-group seg-full" id="loopDaysGroup">
+            <button class="seg-btn" data-stops="2" type="button">3天·2城</button>
+            <button class="seg-btn active" data-stops="4" type="button">5天·4城</button>
+            <button class="seg-btn" data-stops="6" type="button">7天·6城</button>
+          </div>
+
+          <div class="seg-group seg-full" id="loopDirGroup">
+            <button class="seg-btn active" data-dir="any" type="button">不限</button>
+            <button class="seg-btn" data-dir="north" type="button">往北</button>
+            <button class="seg-btn" data-dir="south" type="button">往南</button>
+            <button class="seg-btn" data-dir="west" type="button">往西</button>
+            <button class="seg-btn" data-dir="coastal" type="button">看海</button>
+          </div>
+
+          <div class="loop-action-row">
+            <div class="must-visit-wrap" style="flex:1">
+              <input id="mustVisitInput" type="text" list="graphCityDatalist" placeholder="必去城市（可选，如 西安）" autocomplete="off" />
+              <button id="clearMustVisitBtn" class="clear-x hidden" type="button" title="清除">×</button>
+              <datalist id="graphCityDatalist"></datalist>
+            </div>
+            <button id="planLoopBtn" class="btn-primary btn-compact" type="button">生成环线</button>
+          </div>
+        </div>
+
+        <div id="loopCandidateTabs" class="loop-tabs"></div>
+        <div id="loopItineraryContainer" class="loop-itinerary"></div>
+      </section>
+    </aside>
+
+    <!-- Right Floating Ticket Detail Drawer -->
+    <section id="detailDrawer" class="detail-drawer hidden" role="dialog" aria-label="直达车次详情">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-route-title">
+            <span id="drawerFromCity">南京</span>
+            <span class="drawer-arrow" id="drawerArrow">⟶</span>
+            <span id="drawerToCity">天津</span>
+          </div>
+          <div id="drawerMeta" class="drawer-meta">16 趟直达卧铺</div>
+        </div>
+        <div class="drawer-head-actions">
+          <button id="drawerSetOriginBtn" class="icon-pill-btn" type="button" title="切换该城市为出发地">设为出发地</button>
+          <button id="closeDrawerBtn" class="close-drawer-btn" type="button" title="关闭">✕</button>
+        </div>
+      </div>
+
+      <div class="drawer-dir-tabs" id="drawerDirTabs">
+        <button class="drawer-dir-btn active" data-dir="outbound" type="button">
+          去程 <span id="outboundCountTag"></span>
+        </button>
+        <button class="drawer-dir-btn" data-dir="return" type="button">
+          返程 <span id="returnCountTag"></span>
+        </button>
+      </div>
+
+      <div class="drawer-toolbar">
+        <span id="drawerPriceNote" class="drawer-price-note"></span>
+        <a id="drawer12306Btn" class="btn-12306" href="#" target="_blank" rel="noopener noreferrer">
+          去 12306 查票
+        </a>
+      </div>
+
+      <div id="drawerTrainList" class="drawer-train-list"></div>
+    </section>
+
+    <!-- Bottom-Center Minimal Legend Pill -->
+    <div class="map-legend">
+      <span class="legend-item"><i class="dot dot-origin"></i>出发</span>
+      <span class="legend-item"><i class="dot dot-weekend"></i>周末往返</span>
+      <span class="legend-item"><i class="dot dot-overnight"></i>睡一觉到</span>
+      <span class="legend-item"><i class="dot dot-epic"></i>24h+</span>
+      <span class="legend-sep"></span>
+      <span id="mapStatusNote" class="legend-note">一级·省会大城 (1.0x)</span>
+    </div>
+
+    <!-- Bottom-Right Minimal Map Controls -->
+    <div class="map-controls">
+      <button id="mapZoomIn" class="map-ctrl-btn" type="button" title="放大">+</button>
+      <button id="mapZoomOut" class="map-ctrl-btn" type="button" title="缩小">−</button>
+      <button id="mapResetView" class="map-ctrl-btn" type="button" title="重置视野">⌂</button>
+    </div>
+  </main>
+
+  <!-- Postcard Export Modal -->
+  <div id="postcardModal" class="modal-backdrop hidden" role="dialog" aria-label="导出复古明信片">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>追火车 · 卧铺环线明信片</h3>
+        <button id="closePostcardModalBtn" class="close-drawer-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <canvas id="postcardCanvas" width="1050" height="1400"></canvas>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-tip">3:4 比例 · 可直接保存分享</span>
+        <button id="downloadPostcardBtn" class="btn-primary" style="flex:0 0 auto;padding:0 18px;" type="button">保存 PNG 明信片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="loop-planner.js?v=21"></script>
+  <script src="map-renderer.js?v=21"></script>
+  <script src="postcard-export.js?v=21"></script>
+  <script src="app.js?v=21"></script>
+</body>
+</html>
