@@ -1,401 +1,250 @@
 /**
- * 追火车 · 《魔女宅急便》扁平插画风 3:4 复古旅行明信片生成器 (1050 × 1400)
+ * 追火车 · 本地生成 1080 × 1440 旅行图。预览、长按和下载使用同一张 PNG。
  */
 (function (global) {
-  function drawScallopedStamp(ctx, x, y, w, h, nightsSaved) {
-    ctx.save();
-    // Scalloped stamp silhouette
-    ctx.fillStyle = "#FFFDF8";
-    ctx.strokeStyle = "rgba(58, 41, 31, 0.22)";
-    ctx.lineWidth = 1.5;
+  "use strict";
+  const W = 1080, H = 1440;
+  const sans = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+  const digits = 'Arial, "PingFang SC", "Microsoft YaHei", sans-serif';
+  const serif = 'Journal, "Songti SC", STSong, SimSun, serif';
+  const ink = "#1b3d35", green = "#17664e", muted = "#52685e", orange = "#d9522b";
+  const cream = "#fcfbf6", paper = "#fffef9", line = "#c7cdbd";
+  const images = new Map();
 
-    const r = 6;
-    ctx.beginPath();
-    ctx.rect(x, y, w, h);
-    ctx.fill();
-
-    // Inner terracotta art frame
-    const pad = 10;
-    ctx.fillStyle = "#C84B31";
-    ctx.fillRect(x + pad, y + pad, w - pad * 2, h - pad * 2);
-
-    // Subtle cream inner border
-    ctx.strokeStyle = "rgba(255, 253, 248, 0.55)";
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(x + pad + 5, y + pad + 5, w - (pad + 5) * 2, h - (pad + 5) * 2);
-
-    // Minimal flat black cat silhouette inside stamp (Kiki homage)
-    const cx = x + w / 2;
-    const cy = y + 58;
-    ctx.fillStyle = "#2A1E17";
-    ctx.beginPath();
-    ctx.moveTo(cx - 16, cy - 5);
-    ctx.lineTo(cx - 20, cy - 24);
-    ctx.lineTo(cx - 5, cy - 13);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx + 16, cy - 5);
-    ctx.lineTo(cx + 20, cy - 24);
-    ctx.lineTo(cx + 5, cy - 13);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 19, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#FFFDF8";
-    ctx.beginPath();
-    ctx.arc(cx - 7, cy - 1, 3.5, 0, Math.PI * 2);
-    ctx.arc(cx + 7, cy - 1, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#2A1E17";
-    ctx.beginPath();
-    ctx.arc(cx - 6.5, cy - 1, 1.6, 0, Math.PI * 2);
-    ctx.arc(cx + 7.5, cy - 1, 1.6, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Stamp caption (larger, crisp at phone scale)
-    ctx.fillStyle = "#FFFDF8";
-    ctx.textAlign = "center";
-    ctx.font = "700 18px 'Noto Serif SC', 'Songti SC', serif";
-    ctx.fillText("省下房费", cx, y + 108);
-    ctx.font = "700 28px 'JetBrains Mono', monospace";
-    ctx.fillText(`${nightsSaved} 晚`, cx, y + 144);
-
-    // Punch out semicircular perforations around all 4 edges with paper color
-    ctx.fillStyle = "#F7F1E3";
-    const step = 16;
-    for (let px = x + step / 2; px < x + w; px += step) {
-      ctx.beginPath(); ctx.arc(px, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(px, y + h, r, 0, Math.PI * 2); ctx.fill();
-    }
-    for (let py = y + step / 2; py < y + h; py += step) {
-      ctx.beginPath(); ctx.arc(x, py, r, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + w, py, r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawPostmark(ctx, cx, cy, dateStr) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(-0.18);
-    ctx.strokeStyle = "rgba(58, 41, 31, 0.32)";
-    ctx.fillStyle = "rgba(58, 41, 31, 0.36)";
-    ctx.lineWidth = 1.6;
-
-    // Double circle
-    ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.stroke();
-
-    // Wavy cancellation lines to the left
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath();
-      const yy = i * 13;
-      ctx.moveTo(-116, yy);
-      ctx.bezierCurveTo(-96, yy - 7, -78, yy + 7, -56, yy);
-      ctx.stroke();
-    }
-
-    ctx.textAlign = "center";
-    ctx.font = "700 12px 'JetBrains Mono', monospace";
-    ctx.fillText("SLEEPER POST", 0, -13);
-    ctx.font = "700 13.5px 'JetBrains Mono', monospace";
-    ctx.fillText(dateStr, 0, 6);
-    ctx.font = "700 12.5px 'Noto Serif SC', 'Songti SC', serif";
-    ctx.fillText("追火车邮局", 0, 24);
-    ctx.restore();
-  }
-
-  let cachedHeroImg = null;
-  function loadHeroImage() {
-    if (cachedHeroImg && cachedHeroImg.complete && cachedHeroImg.naturalWidth > 0) {
-      return Promise.resolve(cachedHeroImg);
-    }
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        cachedHeroImg = img;
-        resolve(img);
-      };
-      img.onerror = () => resolve(null);
-      img.src = "assets/kiki-postcard-hero.jpg";
-    });
-  }
-
-  function drawGhibliHeroScene(ctx, x, y, w, h, loop, coords, heroImg) {
-    ctx.save();
-    // Clip rounded art frame
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 16);
-    ctx.clip();
-
-    if (heroImg) {
-      // Draw real hand-painted Studio Ghibli watercolor artwork with cover fit
-      const imgRatio = heroImg.naturalWidth / heroImg.naturalHeight;
-      const boxRatio = w / h;
-      let dw = w, dh = h, dx = x, dy = y;
-      if (imgRatio > boxRatio) {
-        dh = h;
-        dw = h * imgRatio;
-        dx = x - (dw - w) / 2;
-      } else {
-        dw = w;
-        dh = w / imgRatio;
-        dy = y - (dh - h) / 2;
-      }
-      ctx.drawImage(heroImg, dx, dy, dw, dh);
-      // Subtle twilight sky scrim at top so the route constellation reads with crystal clarity
-      ctx.fillStyle = "rgba(22, 37, 58, 0.16)";
-      ctx.fillRect(x, y, w, h * 0.64);
-    } else {
-      // Fallback flat twilight sky
-      ctx.fillStyle = "#2C4866";
-      ctx.fillRect(x, y, w, h);
-    }
-
-    // Route Loop Constellation floating gracefully in the upper 58% sky
-    const pts = [];
-    for (const c of loop.path) {
-      const co = coords[c] || coords[c + "市"];
-      if (co) pts.push({ city: c, lng: co[0], lat: co[1] });
-    }
-    if (pts.length >= 2) {
-      let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
-      for (const p of pts) {
-        if (p.lng < minLng) minLng = p.lng;
-        if (p.lng > maxLng) maxLng = p.lng;
-        if (p.lat < minLat) minLat = p.lat;
-        if (p.lat > maxLat) maxLat = p.lat;
-      }
-      const padLng = Math.max(2.2, (maxLng - minLng) * 0.36);
-      const padLat = Math.max(1.8, (maxLat - minLat) * 0.36);
-      minLng -= padLng; maxLng += padLng;
-      minLat -= padLat; maxLat += padLat;
-
-      const mapPadX = 95;
-      const mapTop = y + 66;
-      const mapBot = y + h * 0.58;
-
-      const proj = (lng, lat) => ({
-        x: x + mapPadX + ((lng - minLng) / (maxLng - minLng)) * (w - mapPadX * 2),
-        y: mapBot - ((lat - minLat) / (maxLat - minLat)) * (mapBot - mapTop)
+  function asset(name) {
+    if (!images.has(name)) {
+      const image = new Image();
+      const promise = new Promise(resolve => {
+        image.onload = () => resolve(image);
+        image.onerror = () => { images.delete(name); resolve(null); };
       });
-
-      // Draw sleek solid luminous route curves (no jagged dashes!)
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p1 = proj(pts[i].lng, pts[i].lat);
-        const p2 = proj(pts[i + 1].lng, pts[i + 1].lat);
-        const cx = (p1.x + p2.x) / 2 - (p2.y - p1.y) * 0.16;
-        const cy = (p1.y + p2.y) / 2 + (p2.x - p1.x) * 0.16;
-        const isLast = i === pts.length - 2;
-        const strokeCol = isLast ? "#FFF8E7" : "#F5B895";
-
-        // Soft outer luminous halo
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.quadraticCurveTo(cx, cy, p2.x, p2.y);
-        ctx.strokeStyle = "rgba(255, 248, 231, 0.25)";
-        ctx.lineWidth = 7;
-        ctx.lineCap = "round";
-        ctx.stroke();
-
-        // Crisp solid inner route line
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.quadraticCurveTo(cx, cy, p2.x, p2.y);
-        ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = 2.4;
-        ctx.lineCap = "round";
-        ctx.stroke();
-
-        // Delicate midpoint directional chevron
-        const t = 0.52;
-        const mt = 1 - t;
-        const mx = mt * mt * p1.x + 2 * mt * t * cx + t * t * p2.x;
-        const my = mt * mt * p1.y + 2 * mt * t * cy + t * t * p2.y;
-        const t0 = 0.46;
-        const mt0 = 1 - t0;
-        const mx0 = mt0 * mt0 * p1.x + 2 * mt0 * t0 * cx + t0 * t0 * p2.x;
-        const my0 = mt0 * mt0 * p1.y + 2 * mt0 * t0 * cy + t0 * t0 * p2.y;
-        const ang = Math.atan2(my - my0, mx - mx0);
-        ctx.translate(mx, my);
-        ctx.rotate(ang);
-        ctx.strokeStyle = "#FFFDF9";
-        ctx.lineWidth = 2;
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(-4, -4);
-        ctx.lineTo(2.5, 0);
-        ctx.lineTo(-4, 4);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Minimalist station tags (refined hollow ring + crisp flat label pill)
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p = proj(pts[i].lng, pts[i].lat);
-        const isOrigin = i === 0;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, isOrigin ? 6.5 : 5, 0, Math.PI * 2);
-        ctx.fillStyle = isOrigin ? "#C74A32" : "#22324A";
-        ctx.fill();
-        ctx.strokeStyle = "#FFFDF9";
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        const label = isOrigin ? `${pts[i].city}` : `0${i} ${pts[i].city}`;
-        ctx.font = `700 22px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`;
-        const tw = ctx.measureText(label).width;
-        const pw = tw + 22;
-        const ph = 36;
-        const py = p.y - 28;
-
-        ctx.fillStyle = isOrigin ? "#C74A32" : "rgba(255, 253, 249, 0.95)";
-        ctx.beginPath();
-        ctx.roundRect(p.x - pw / 2, py - ph / 2, pw, ph, 18);
-        ctx.fill();
-
-        ctx.fillStyle = isOrigin ? "#FFFDF9" : "#2F241D";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, p.x, py + 1);
-        ctx.restore();
+      images.set(name, promise);
+      if (name === "panorama") {
+        // The inline scene includes its print colors. Night mode overrides them only on screen.
+        const scene = document.getElementById("railPanorama");
+        const svg = new XMLSerializer().serializeToString(scene);
+        image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      } else {
+        image.src = "assets/" + name;
       }
     }
+    return images.get(name);
+  }
 
-    // Minimal top-left caption inside art frame
-    ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.font = "700 18px 'JetBrains Mono', monospace";
-    ctx.fillText(`SLEEPER EXPRESS  ·  ${loop.cities.length} CITIES LOOP`, x + 28, y + 40);
+  function text(ctx, value, x, y, size, color = ink, weight = 500, align = "left", max = W, family = sans) {
+    ctx.font = `${weight} ${size}px ${family}`;
+    while (size > 20 && ctx.measureText(value).width > max) {
+      ctx.font = `${weight} ${--size}px ${family}`;
+    }
+    ctx.textBaseline = "middle";
+    ctx.textAlign = align;
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y, max);
+  }
 
+  function rounded(ctx, x, y, w, h, radius, fill) {
+    global.WatercolorMap.roundedPath(ctx, x, y, w, h, radius);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  }
+
+  function rule(ctx, x, y, end, color = line, width = 2, dash = []) {
+    ctx.save();
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x,y); ctx.lineTo(end,y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
     ctx.restore();
   }
 
-  async function renderLoopPostcard(canvas, loop, originCity, travelDate, coords) {
-    if (document.fonts && document.fonts.ready) {
-      await document.fonts.ready;
-    }
-    const heroImg = await loadHeroImage();
-    const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
-
-    const SERIF = `"Noto Serif SC", "Songti SC", "STSong", Georgia, serif`;
-    const SANS = `"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif`;
-    const MONO = `"JetBrains Mono", "SFMono-Regular", Consolas, monospace`;
-
-    // 1. Clean warm postcard paper base (pure flat)
-    ctx.fillStyle = "#F7F1E3";
-    ctx.fillRect(0, 0, W, H);
-
-    // Delicate inner hairline frame
-    ctx.strokeStyle = "rgba(47, 36, 29, 0.14)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(26, 26, W - 52, H - 52);
-
-    // 2. Top Real Studio Ghibli Watercolor Hero + Route Ribbon
-    const padX = 50;
-    const heroY = 48;
-    const heroW = W - padX * 2;
-    const heroH = 540;
-    drawGhibliHeroScene(ctx, padX, heroY, heroW, heroH, loop, coords, heroImg);
-
-    // 3. Bottom Editorial Postcard Section (large, poster-legible typography)
-    const secY = heroY + heroH + 50;
-
-    // Right side: Scalloped Stamp + Postmark
-    drawScallopedStamp(ctx, W - padX - 144, secY - 14, 144, 170, loop.nightsSaved);
-    drawPostmark(ctx, W - padX - 172, secY + 46, travelDate);
-
-    // Left side: Editorial Title & Route Ribbon
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#C74A32";
-    ctx.font = `700 19px ${MONO}`;
-    ctx.fillText(`ZHUICHUHUOCHE  ·  ${travelDate}`, padX, secY + 12);
-
-    ctx.fillStyle = "#2F241D";
-    ctx.font = `700 44px ${SERIF}`;
-    ctx.fillText(`${originCity}出发 · ${loop.cities.length}城卧铺环线`, padX, secY + 68);
-
-    // Route chain
-    ctx.fillStyle = "#685648";
-    ctx.font = `600 22px ${SANS}`;
-    const chainStr = loop.path.join(" · ");
-    ctx.fillText(chainStr.length > 26 ? chainStr.slice(0, 26) + "…" : chainStr, padX, secY + 114);
-
-    // Summary stats line
-    ctx.fillStyle = "#3C728F";
-    ctx.font = `700 22px ${SANS}`;
-    ctx.fillText(`预估硬卧 ¥${loop.totalPrice}   ·   ${loop.legs.length} 程夕发朝至卧铺`, padX, secY + 154);
-
-    // Divider hairline
-    const tableY = secY + 186;
-    ctx.strokeStyle = "rgba(47, 36, 29, 0.18)";
-    ctx.lineWidth = 1.5;
+  function arrow(ctx, x, y, w, color, stroke = 3) {
+    rule(ctx, x, y, x + w, color, stroke);
     ctx.beginPath();
-    ctx.moveTo(padX, tableY);
-    ctx.lineTo(W - padX, tableY);
+    ctx.moveTo(x + w - Math.min(18,w*.24), y - Math.min(14,w*.16));
+    ctx.lineTo(x+w,y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = stroke;
+    ctx.stroke();
+  }
+
+  function brand(ctx, assets, x, y) {
+    if (assets.logo) ctx.drawImage(assets.logo, x, y - 25, 50, 50);
+    text(ctx, "追火车", x + 61, y, 42, ink, 730, "left", 150, serif);
+    ctx.fillStyle = line;
+    ctx.fillRect(x + 214, y - 14, 2, 28);
+    text(ctx, "卧铺旅行地图", x + 241, y, 25, muted);
+  }
+
+  function heading(ctx, data, assets) {
+    const sky = ctx.createLinearGradient(240, 0, W, 360);
+    sky.addColorStop(0, cream);
+    sky.addColorStop(1, "#f6f5eb");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, 360);
+    if (assets.hero) ctx.drawImage(assets.hero, W - 640, 40, 640, 320);
+    brand(ctx, assets, 47, 64);
+    ctx.save();
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "3px";
+    text(ctx, data.headline, 49, 176, 78, "#143c32", 630, "left", 664, serif);
+    ctx.restore();
+    const label = data.loop ? `${data.origin}出发 · ${data.loop.cities.length} 城卧铺环线` :
+      `${data.origin}出发 · 可达 ${data.list.length} 座城`;
+    text(ctx, label, 54, 282, 36, muted, 600, "left", 535);
+  }
+
+  function outerFooter(ctx, y = 1394) {
+    text(ctx, "追火车", 52, y, 34, green, 700, "left", 130, serif);
+    text(ctx, "行程仅供参考，实际车次、票价以 12306 为准", W - 52, y, 23, muted, 500, "right");
+  }
+
+  function drawAtlas(ctx, data, assets) {
+    const { loop, list, map, date, shortDate, addDays, realPrice, codeOf, priceOf } = data;
+    heading(ctx, data, assets);
+    const routes = loop ? loop.legs : list.slice(0, 4);
+    const mapHeight = loop && routes.length > 5 ? 409 : routes.length < 3 ? 626 : 488;
+    const mapY = 384, mapW = W - 80;
+    ctx.save();
+    rounded(ctx, 40, mapY, mapW, mapHeight, 28);
+    ctx.clip();
+    ctx.translate(40, mapY);
+    map.drawPoster(ctx, mapW, mapHeight);
+    ctx.restore();
+    ctx.strokeStyle = "#19362226";
+    ctx.lineWidth = 2;
+    rounded(ctx, 40, mapY, mapW, mapHeight, 28);
     ctx.stroke();
 
-    // 4. Clean Non-Overlapping 3-Column Editorial Timetable (Large Legible Fonts)
-    const maxRows = loop.legs.length;
-    const availH = H - tableY - 96;
-    const rowH = Math.min(76, Math.floor(availH / Math.max(1, maxRows)));
-
-    loop.legs.forEach((leg, i) => {
-      const e = leg.edge;
-      const ry = tableY + i * rowH;
-      const midY = ry + rowH * 0.6;
-
-      ctx.strokeStyle = "rgba(47, 36, 29, 0.10)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(padX, ry + rowH);
-      ctx.lineTo(W - padX, ry + rowH);
-      ctx.stroke();
-
-      // Column 1 (Left): Index + City Pair
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#988677";
-      ctx.font = `700 20px ${MONO}`;
-      ctx.fillText(`0${i + 1}`, padX, midY);
-
-      ctx.fillStyle = "#2F241D";
-      ctx.font = `700 26px ${SANS}`;
-      ctx.fillText(`${leg.from} → ${leg.to}`, padX + 46, midY);
-
-      // Column 2 (Right-aligned before price): Train Code + Time Window
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#5A493C";
-      ctx.font = `600 22px ${MONO}`;
-      ctx.fillText(`${e.c} · ${e.dep}–${e.arr}`, W - padX - 135, midY);
-
-      // Column 3 (Far Right): Price
-      ctx.fillStyle = "#C74A32";
-      ctx.font = `700 26px ${MONO}`;
-      ctx.fillText(`¥${Math.round(e.p)}`, W - padX, midY);
-
-      ctx.textAlign = "left";
+    const top = mapY + mapHeight;
+    const title = loop ? `${loop.legs.length} 程卧铺` : routes.length === list.length ? "卧铺直达" : "卧铺目的地";
+    text(ctx, title, 53, top + 56, 36, ink, 700);
+    if (loop) {
+      text(ctx, `预计总票价  ¥${loop.totalPrice}`, W - 52, top + 56, 32, orange, 700, "right");
+    } else {
+      if (routes.length < list.length) {
+        const order = { recommend: "推荐", price: "低价", duration: "省时" }[data.sort];
+        text(ctx, `${order} · 前 ${routes.length} 城`, 256, top + 59, 25, muted, 600);
+      }
+      text(ctx, `${shortDate(date)}出发`, W - 52, top + 56, 27, muted, 600, "right");
+    }
+    const table = top + 100;
+    const rowH = (1347 - table) / routes.length;
+    rule(ctx, 50, table, W - 50, green, 3);
+    routes.forEach((item, i) => {
+      const y = table + (i + .5) * rowH;
+      const train = item.bestTrain;
+      const e = item.edge;
+      const price = loop ? e.p : priceOf(train);
+      const known = loop ? e.real : realPrice(train);
+      if (loop) {
+        text(ctx, addDays(date, i).slice(5).replace("-", "/"), 54, y, 26, muted, 600, "left", 90, digits);
+        text(ctx, `${item.from} → ${item.to}`, 152, y, 30, ink, 700, "left", 280);
+      } else {
+        text(ctx, item.to_city, 54, y, 36, ink, 700, "left", 340);
+      }
+      text(ctx, loop ? e.c : codeOf(train), 440, y, 29, green, 700, "left", 108, digits);
+      text(ctx, loop ? e.dep : train.depart_time, 555, y, 32, ink, 700, "left", 95, digits);
+      arrow(ctx, 651, y + 2, 55, muted);
+      text(ctx, loop ? e.arr : train.arrive_time, 718, y, 32, ink, 700, "left", 92, digits);
+      const days = loop ? 1 : train.day_span;
+      if (days) text(ctx, `+${days}`, 806, y - 9, 20, green, 600, "left", 40, digits);
+      text(ctx, `${known ? "" : "约 "}¥${price}`, W - 54, y, 32, orange, 700, "right", 176, digits);
+      rule(ctx, 52, table + rowH * (i+1), W - 52, line, 2, i === routes.length - 1 ? [] : [7,7]);
     });
-
-    // 5. Editorial Footer
-    ctx.fillStyle = "#7D6959";
-    ctx.font = `500 19px ${SANS}`;
-    ctx.textAlign = "left";
-    ctx.fillText("背上小包，坐上夜车，在铁轨声里醒在下一座陌生的城。", padX, H - 46);
-
-    ctx.textAlign = "right";
-    ctx.font = `700 17px ${MONO}`;
-    ctx.fillText("追火车 · SLEEPER JOURNAL", W - padX, H - 46);
-    ctx.textAlign = "left";
+    outerFooter(ctx);
   }
 
-  global.PostcardExport = { renderLoopPostcard };
+  function postmark(ctx, x, y, date) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-.19);
+    ctx.globalAlpha = .91;
+    ctx.strokeStyle = "#a43d27";
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-235, i*22);
+      ctx.bezierCurveTo(-190, i*22-25, -155, i*22+22, -102, i*22);
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+    }
+    for (const r of [92,84]) {
+      ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
+      ctx.lineWidth = r > 90 ? 4 : 2;
+      ctx.stroke();
+    }
+    rule(ctx,-77,-23,77,"#af412a",2);
+    rule(ctx,-77,23,77,"#af412a",2);
+    text(ctx,"追火车",0,-49,33,"#a43d27",650,"center",136,serif);
+    text(ctx,date.replaceAll("-","."),0,0,25,"#a43d27",700,"center",151,digits);
+    text(ctx,"旅行手帐",0,48,23,"#a43d27",600,"center",130);
+    ctx.restore();
+  }
+
+  function drawTicket(ctx, data, assets) {
+    const { trip, date, codeOf, shortDate, addDays, fmtDur, priceOf, realPrice } = data;
+    const { from, to } = trip;
+    const t = data.train;
+    const base = "#f8f0dd";
+    ctx.fillStyle = base;
+    ctx.fillRect(0,0,W,H);
+    if (assets.night) ctx.drawImage(assets.night, 0, 0, W, 810);
+    ctx.save();
+    ctx.shadowColor = "#1f354b40";
+    ctx.shadowBlur = 7;
+    const title = t.is_overnight_ideal ? "睡一觉，换座城" : "坐火车，看山海";
+    text(ctx,title,54,108,66,assets.night ? "#fff9df" : ink,630,"left",450,serif);
+    ctx.restore();
+    postmark(ctx, 896, 346, date);
+    ctx.save();
+    ctx.shadowColor = "#23321f33";
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 8;
+    rounded(ctx, 46, 681, 988, 661, 34, paper);
+    ctx.restore();
+
+    text(ctx, `${shortDate(date)}出发`, 101, 751, 36, green, 700);
+    const labels = [t.category, t.is_overnight_ideal ? "夕发朝至" : ""].filter(Boolean).join(" · ");
+    text(ctx, labels, 979, 750, 31, muted, 500, "right");
+    const size = 87;
+    text(ctx, from, 100, 859, size, ink, 700, "left", 340);
+    text(ctx, to, W - 100, 859, size, ink, 700, "right", 340);
+    arrow(ctx, 457, 863, 166, green, 6);
+    rule(ctx, 68, 947, 1012, "#adb7a6", 3, [10, 12]);
+    for (const x of [46, 1034]) {
+      ctx.fillStyle = base;
+      ctx.beginPath(); ctx.arc(x,947,22,0,Math.PI*2); ctx.fill();
+    }
+
+    text(ctx, t.depart_time, 102, 1039, 73, ink, 700, "left", 245, digits);
+    text(ctx, t.arrive_time, W-102, 1039, 73, ink, 700, "right", 245, digits);
+    text(ctx, codeOf(t), W/2, 1021, 44, green, 700, "center", 245, digits);
+    text(ctx, fmtDur(t.duration_min), W/2, 1080, 31, muted, 500, "center", 255);
+    text(ctx, t.from_station + "站", 102, 1118, 33, muted, 500, "left", 287);
+    text(ctx, t.to_station + "站", W-102, 1118, 33, muted, 500, "right", 287);
+    rule(ctx, 100, 1182, 980);
+    const seat = t.yw_price ? "硬卧" : t.srrb_price ? "动卧" : t.rw_price ? "软卧" : "卧铺";
+    text(ctx, `${seat}${realPrice(t) ? "参考价" : "估价"}  ¥${priceOf(t)}`, 102, 1261, 41, orange, 700, "left", 365, digits);
+    text(ctx, `${shortDate(addDays(date, t.day_span))}到达`, W-102, 1261, 32, ink, 600, "right", 420);
+    outerFooter(ctx);
+  }
+
+  async function render(canvas, data) {
+    const [hero, logo, night] = await Promise.all([
+      data.trip ? null : asset("panorama"), data.trip ? null : asset("locomotive.svg?v=32"),
+      data.trip ? asset("kiki-postcard-hero.jpg") : null,
+      document.fonts?.load("630 40px Journal", "睡一觉，换座城").catch(() => {})
+    ]);
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = cream;
+    ctx.fillRect(0,0,W,H);
+    ctx.imageSmoothingQuality = "high";
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    const assets = { hero, logo, night };
+    if (data.trip) drawTicket(ctx, data, assets);
+    else drawAtlas(ctx, data, assets);
+  }
+  global.PostcardExport = { render };
 })(window);

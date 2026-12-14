@@ -1,1348 +1,1093 @@
 /**
- * 追火车 · 主应用控制器
- * 纯静态零后端架构：按需读取 data/cities/{城市}.json 与 data/overnight_graph.json
+ * 追火车 · 直达探索与环线规划。城市与环线数据均按需读取。
  */
-(function () {
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const all = selector => document.querySelectorAll(selector);
+  const owns = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  const icon = (name, more = "") => `<svg class="icon ${more}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const mobile = window.WatercolorMap.sheetLayout;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const main = $("mainView");
   const HOT_HUBS = ["南京", "北京", "上海", "广州", "武汉", "西安", "成都", "郑州", "杭州", "沈阳", "重庆", "长沙"];
-
-  const state = {
-    theme: "day",
-    mode: "overnight", // overnight | weekend | all | epic | loop
-    originCity: "南京",
-    travelDate: getUpcomingFriday(),
-
-    // Filters
-    searchQuery: "",
-    trainType: "all", // all | znv | d
-    maxBudget: 850, // 850 = unlimited
-    includeLateNight: false,
-    filterShort: true,
-    sortBy: "recommend",
-
-    // Loaded data
-    cityIndex: [],
-    telecodeMap: {},
-    cityCoords: {},
-    cityCache: {},
-    currentCityData: null,
-    overnightGraph: null,
-
-    // Filtered & UI selection
-    filteredDestinations: [],
-    selectedDest: null,
-    drawerDir: "outbound", // outbound | return
-    drawerReturnData: null, // { dest, filteredTrains } | null
-
-    // Loop planner state
-    loopStops: 4,
-    loopDir: "any",
-    loopMustVisit: "",
-    loopSeed: 1,
-    loopCandidates: [],
-    activeLoopIndex: 0
+  const modes = {
+    overnight: ["睡一觉，换座城", "睡一觉到", "18:00–23:59 发车，次日 05:30–11:30 到达。"],
+    weekend: ["周末去哪里？", "周末往返", "去程和返程都有夕发朝至的卧铺。默认出发两天后返程，可在车次详情调整。"],
+    all: ["下一站，去哪里？", "全部直达", "同城各车站合并展示。在筛选中关闭短途过滤，可查看 5 小时以内的车次。"],
+    epic: ["坐火车，看山海", "史诗长线", "在火车上度过 24 小时或更久，不用换乘。"],
+    loop: ["坐夜车，去旅行", "多日环线"]
   };
+  const defaults = {
+    trainType: "all", maxBudget: 850, includeLateNight: false, filterShort: true
+  };
+  const state = {
+    theme: "day", mode: "overnight", originCity: "南京", travelDate: upcomingFriday(),
+    ...defaults, searchQuery: "", sortBy: "recommend",
+    cityIndex: [], cityCoords: {}, extraPoints: null, pendingSaved: false, telecodes: new Map(), cityData: null, graph: null,
+    destinations: [], selected: null, direction: "outbound", returnData: null, returnDate: "",
+    loopStops: 4, loopDir: "any", loopSeed: 1, loops: [], loopIndex: 0, mustVisit: "",
+    saved: []
+  };
+  let map, toastTimer, loadId = 0, returnId = 0;
+  const requests = new Map();
 
-  let mapInstance = null;
+  function formatDate(d) {
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  }
 
-  // =========================================================================
-  // Helpers
-  // =========================================================================
-  function getUpcomingFriday() {
-    const now = new Date();
-    const day = now.getDay(); // 0=Sun..5=Fri
-    let diff = (5 - day + 7) % 7;
-    if (diff === 0) diff = 7;
-    const d = new Date(now.getTime() + diff * 86400000);
+  function upcomingFriday() {
+    const date = new Date();
+    date.setDate(date.getDate() + ((5 - date.getDay() + 7) % 7 || 7));
+    return formatDate(date);
+  }
+
+  function addDays(date, n) {
+    const d = new Date(date + "T12:00:00");
+    d.setDate(d.getDate() + n);
     return formatDate(d);
   }
 
-  function addDays(dateStr, offset) {
-    const [y, m, d] = dateStr.split("-").map(Number);
-    const dt = new Date(y, m - 1, d + offset);
-    return formatDate(dt);
+  function shortDate(value) {
+    const d = new Date(value + "T12:00:00");
+    return `${d.getMonth() + 1}月${d.getDate()}日 周${"日一二三四五六"[d.getDay()]}`;
   }
 
-  function formatDate(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+  function setDate(value) {
+    state.travelDate = value;
+    state.returnDate = addDays(value, 2);
+    $("travelDateInput").value = value;
+    updateDateLabel();
+    if (state.mode === "loop") renderLoop();
+    else if (state.selected) renderDrawer();
   }
 
-  function toMin(tStr) {
-    if (!tStr) return 0;
-    const [h, m] = tStr.split(":").map(Number);
-    return h * 60 + m;
+  function updateDateLabel() {
+    const date = shortDate(state.travelDate);
+    const compact = date.replace("月", "/").replace("日", "");
+    const length = state.originCity.length;
+    $("journeyCover").classList.toggle("long-origin", length > 5);
+    $("originCityLabel").classList.toggle("small", length >= 5);
+    $("travelDateLabel").textContent = length > 5 ? compact.split(" ")[0] : length > 2 ? compact : date;
+    $("travelDateInput").setAttribute("aria-label", `出发日期，${date}`);
   }
 
-  function fmtDur(min) {
-    const h = Math.floor(min / 60);
-    const m = min % 60;
-    return m ? `${h}h${m}m` : `${h}h`;
+  function fmtDur(minutes) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return (h ? h + "小时" : "") + (m ? m + "分" : "");
   }
 
-  function isRelaxedOvernight(t) {
-    const dep = toMin(t.depart_time);
-    const arr = toMin(t.arrive_time);
-    const ds = t.day_span;
-    const dur = t.duration_min;
-    const okDep = (dep >= 17 * 60 && dep <= 1439 && ds === 1) || (dep <= 60 && ds === 0);
-    return okDep && arr >= 5 * 60 && arr <= 12 * 60 && dur >= 300 && dur <= 1080;
+  function toast(message) {
+    clearTimeout(toastTimer);
+    $("toast").textContent = message;
+    $("toast").hidden = false;
+    toastTimer = setTimeout(() => { $("toast").hidden = true; }, 2200);
   }
 
-  function isTrainZNV(t) {
-    return t.category === "普速卧铺" || ["Z", "N", "V", "T", "K"].includes(t.train_type);
+  function empty(title, tip = "", action = "", label = "") {
+    return `<div class="empty-state">${icon("train")}<strong>${title}</strong>${tip}
+      ${action ? `<button class="btn soft-btn" data-action="${action}">${label}</button>` : ""}</div>`;
   }
 
-  function isTrainD(t) {
-    return t.category === "动卧" || t.train_type === "D";
+  function active(selector, button) {
+    all(selector).forEach(b => {
+      const selected = b === button;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
   }
 
-  function getTrainPrice(t) {
-    if (typeof t.yw_price === "number" && t.yw_price > 0) return t.yw_price;
-    if (typeof t.srrb_price === "number" && t.srrb_price > 0) return t.srrb_price;
-    if (typeof t.rw_price === "number" && t.rw_price > 0) return t.rw_price;
-    return null;
-  }
-
-  function estimatePrice(t) {
-    const rate = isTrainD(t) ? 0.68 : 0.36;
-    return Math.max(95, Math.round((t.duration_min * rate) / 5) * 5);
-  }
-
-  function build12306Url(fromCity, fromCode, toCity, toCode, dateStr) {
-    const fc = fromCode || state.telecodeMap[fromCity] || "";
-    const tc = toCode || state.telecodeMap[toCity] || "";
-    return `https://kyfw.12306.cn/otn/leftTicket/init?linktypeid=dc&fs=${encodeURIComponent(fromCity)},${fc}&ts=${encodeURIComponent(toCity)},${tc}&date=${dateStr}&flag=N,N,Y`;
-  }
-
-  /**
-   * 计算「日落→星空→日出」睡眠时间条定位（轴范围：17:00 ~ 次日 12:00，共 19 小时 = 1140 分钟）
-   */
-  function renderSleepBarHtml(t, showTicks = false) {
-    const windowStart = 17 * 60; // 17:00
-    const windowSpan = 19 * 60;  // 17:00 -> next day 12:00
-
-    let depAbs = toMin(t.depart_time);
-    if (depAbs < 12 * 60 && t.day_span === 0) {
-      depAbs += 24 * 60;
+  // Cover both connecting and reading the response body. Some mobile WebViews
+  // do not support aborting fetch, so still bound the promise the UI waits on.
+  async function fetchJSON(url, retry) {
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    let timer;
+    try {
+      const request = fetch(url, {
+        signal: controller ? controller.signal : undefined,
+        cache: retry ? "reload" : "default"
+      }).then(response => {
+        if (!response.ok) throw Object.assign(new Error(`${url}: ${response.status}`), { status: response.status });
+        return response.json();
+      });
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`${url}: 请求超时`));
+          if (controller) controller.abort();
+        }, 6000);
+      });
+      return await Promise.race([request, timeout]);
+    } finally {
+      clearTimeout(timer);
     }
-    const arrAbs = depAbs + t.duration_min;
-
-    const isNightish = depAbs >= 16 * 60 && depAbs <= 26 * 60;
-    let leftPct = ((depAbs - windowStart) / windowSpan) * 100;
-    let rightPct = ((arrAbs - windowStart) / windowSpan) * 100;
-
-    leftPct = Math.max(0, Math.min(96, leftPct));
-    rightPct = Math.max(leftPct + 6, Math.min(100, rightPct));
-    const widthPct = rightPct - leftPct;
-
-    const ticksHtml = showTicks
-      ? `<div class="sleep-bar-ticks">
-          <span>🌅 18:00</span>
-          <span>✨ 00:00</span>
-          <span>🌤 06:00</span>
-          <span>☀️ 12:00</span>
-        </div>`
-      : "";
-
-    return `
-      <div class="sleep-bar-wrap">
-        <div class="sleep-bar-track" title="发车 ${t.depart_time} → 到达 ${t.arrive_time}（历时 ${fmtDur(t.duration_min)}）">
-          <div class="sleep-bar-fill ${isNightish ? "" : "daytime"}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;"></div>
-        </div>
-        ${ticksHtml}
-      </div>
-    `;
   }
 
-  // =========================================================================
-  // Data Loading
-  // =========================================================================
+  function readData(url) {
+    if (!requests.has(url)) {
+      const request = fetchJSON(url, false).catch(error => {
+        if (error.status >= 400 && error.status < 500) throw error;
+        return fetchJSON(url, true);
+      }).catch(error => {
+        requests.delete(url);
+        throw error;
+      });
+      requests.set(url, request);
+    }
+    return requests.get(url);
+  }
+
+  function cityData(city) {
+    return readData(`data/cities/${encodeURIComponent(city)}.json`);
+  }
+
+  function updateStations() {
+    // Additional points extend the map only. The planner uses the original coordinates.
+    map.setLocations({ ...state.extraPoints, ...state.cityCoords }, state.cityIndex);
+  }
+
+  async function loadCoordinates() {
+    const coords = await readData("data/city_coords.json");
+    if (state.cityCoords !== coords) {
+      state.cityCoords = coords;
+      updateStations();
+    }
+  }
+
+  function loadMapLayers() {
+    // Rendering the list does not depend on any of the three map files.
+    loadCoordinates().catch(error => console.warn("城市坐标未载入", error));
+    readData("assets/station-points.json").then(points => {
+      state.extraPoints = points;
+      updateStations();
+      if (state.pendingSaved) restoreSaved();
+    }).catch(error => console.warn("补充站点未载入", error));
+    readData("assets/china-geo.json").then(geo => map.setBoundaries(geo)).catch(error => {
+      console.warn("底图未载入", error);
+    });
+  }
+
   async function loadCoreAssets() {
-    const [indexRes, coordsRes, geoRes] = await Promise.all([
-      fetch("data/city_index.json").then((r) => r.json()),
-      fetch("data/city_coords.json").then((r) => r.json()),
-      fetch("assets/china-geo.json").then((r) => r.json()).catch(() => null)
-    ]);
-
-    state.cityIndex = indexRes;
-    state.cityCoords = coordsRes;
-    for (const item of indexRes) {
-      state.telecodeMap[item.city] = item.telecode;
+    $("storyHeadline").textContent = "正在载入城市…";
+    $("destCardList").textContent = "";
+    $("loopItineraryContainer").innerHTML = empty("正在载入城市…");
+    $("shareBtn").disabled = $("randomDestBtn").disabled = true;
+    try {
+      const index = await readData("data/city_index.json");
+      state.cityIndex = index;
+      state.telecodes = new Map(index.map(d => [d.city, d.telecode]));
+      $("originPickerBtn").disabled = false;
+      $("hotOriginChips").innerHTML = HOT_HUBS.map(city =>
+        `<button class="hot-chip" data-city="${city}">${city}</button>`).join("");
+      restoreSaved();
+      loadSelection();
+      loadMapLayers();
+    } catch (error) {
+      console.error(error);
+      $("storyHeadline").textContent = "数据未载入";
+      const message = empty("暂时无法读取城市", location.protocol === "file:"
+        ? "请使用 HTTP 静态服务器打开此页面。" : "请检查网络连接后重试。", "retry", "重新加载");
+      $("destCardList").innerHTML = $("loopItineraryContainer").innerHTML = message;
     }
-
-    mapInstance.setGeoData(geoRes, coordsRes, indexRes);
-    renderOriginPopover();
-    await switchOriginCity(state.originCity);
   }
 
-  async function ensureCityData(city) {
-    if (state.cityCache[city]) return state.cityCache[city];
-    const url = `data/cities/${encodeURIComponent(city)}.json`;
-    const data = await fetch(url).then((r) => {
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.json();
-    });
-    state.cityCache[city] = data;
-    return data;
-  }
-
-  async function ensureOvernightGraph() {
-    if (state.overnightGraph) return state.overnightGraph;
-    const data = await fetch("data/overnight_graph.json").then((r) => r.json());
-    state.overnightGraph = data;
-
-    // Populate datalist for must-visit city autocomplete
-    const dl = document.getElementById("graphCityDatalist");
-    if (dl && dl.children.length === 0) {
-      const cities = Object.keys(data).sort((a, b) => a.localeCompare(b, "zh-CN"));
-      dl.innerHTML = cities.map((c) => `<option value="${c}"></option>`).join("");
-    }
-    return data;
-  }
-
-  async function switchOriginCity(city) {
+  async function setOrigin(city) {
+    if (!state.telecodes.has(city)) return;
+    $("originPopover").close();
+    if (mobile.matches && main.dataset.snap === "peek") snapTo("mid");
+    if (main.classList.contains("is-collapsed")) togglePanel();
+    $("originCityLabel").textContent = city;
+    $("originPickerBtn").title = `出发城市 · ${city}`;
+    $("originPickerBtn").setAttribute("aria-label", `选择出发城市，当前为${city}`);
     state.originCity = city;
-    state.selectedDest = null;
+    updateDateLabel();
+    state.searchQuery = $("destSearchInput").value = "";
     closeDrawer();
+    hideFilters();
+    await loadSelection();
+  }
 
-    document.getElementById("originCityLabel").textContent = city;
-    document.getElementById("originCodeLabel").textContent = state.telecodeMap[city] || "---";
-    document.getElementById("loopOriginName").textContent = city;
-    document.getElementById("originPopover").classList.add("hidden");
-
-    // Highlight hot chip
-    document.querySelectorAll(".hot-chip").forEach((el) => {
-      el.classList.toggle("active", el.dataset.city === city);
-    });
-
+  async function loadSelection() {
+    const id = ++loadId;
+    $("shareBtn").disabled = true;
     if (state.mode === "loop") {
-      await runLoopPlanning();
+      await planLoop(id);
       return;
     }
-
-    document.getElementById("storySubline").textContent = `正在翻开 ${city} 的卧铺手账...`;
+    state.cityData = null;
+    state.destinations = [];
+    $("randomDestBtn").disabled = true;
+    $("storyHeadline").textContent = "正在查询…";
+    $("destCardList").textContent = "";
     try {
-      state.currentCityData = await ensureCityData(city);
-      applyFiltersAndRender();
-    } catch (err) {
-      document.getElementById("destCardList").innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-ico">🚂</div>
-          未能读取 <strong>${city}</strong> 的车次数据，请确认通过本地静态服务器打开页面。
-        </div>`;
+      const data = await cityData(state.originCity);
+      if (id !== loadId) return;
+      state.cityData = data;
+      filterAndRender();
+    } catch (error) {
+      if (id !== loadId) return;
+      console.error(error);
+      $("storyHeadline").textContent = "数据未载入";
+      map.setDirectData(state.originCity, []);
+      $("destCardList").innerHTML = empty("暂时无法读取车次", "请稍后再试，或切换出发城市。", "retry", "重新加载");
     }
   }
 
-  // =========================================================================
-  // Direct Mode Filtering & Rendering
-  // =========================================================================
-  function applyFiltersAndRender() {
-    const data = state.currentCityData;
-    if (!data) return;
-
-    const q = state.searchQuery.trim().toLowerCase();
-    const budgetCap = state.maxBudget >= 850 ? Infinity : state.maxBudget;
-
-    // Calculate late-night expansion hint
-    let stdCount = 0;
-    let relaxedCount = 0;
-    for (const d of data.destinations) {
-      if (d.has_overnight_ideal) stdCount++;
-      if (d.has_overnight_ideal || d.trains.some(isRelaxedOvernight)) relaxedCount++;
+  function setMode(mode, reload = true) {
+    closeDrawer();
+    hideFilters();
+    showInfo(false);
+    state.mode = mode;
+    const loop = mode === "loop";
+    main.classList.toggle("is-loop", loop);
+    $("leftIsland").querySelector(".island-inner").scrollTop = 0;
+    active(".mode-tab", document.querySelector(`.mode-tab[data-mode="${mode}"]`));
+    $("directView").classList.toggle("hidden", loop);
+    $("loopView").classList.toggle("hidden", !loop);
+    $("coverTitle").textContent = modes[mode][0];
+    $("shareLabel").textContent = loop ? "分享环线" : "分享地图";
+    $("lateNightToggleWrap").hidden = !["weekend", "overnight"].includes(mode);
+    if (main.classList.contains("is-collapsed")) togglePanel();
+    if (mobile.matches) {
+      if (loop && innerHeight < 730) snapTo("full");
+      else if (main.dataset.snap === "peek") snapTo("mid");
     }
-    const extraCount = relaxedCount - stdCount;
-    const hintEl = document.getElementById("lateNightHint");
-    hintEl.textContent = extraCount > 0 ? `(+${extraCount}城)` : "";
+    if (reload && state.cityIndex.length) return loadSelection();
+  }
 
+  const codeOf = t => t.display_code || t.train_code;
+  const isD = t => t.category === "动卧" || t.train_type === "D";
+  const isRegular = t => t.category === "普速卧铺" || ["Z", "N", "V", "T", "K"].includes(t.train_type);
+  const realPrice = t => [t.yw_price, t.srrb_price, t.rw_price].find(p => typeof p === "number" && p > 0);
+  const estimate = t => Math.max(95, Math.round(t.duration_min * (isD(t) ? .68 : .36) / 5) * 5);
+  const priceOf = t => realPrice(t) ?? estimate(t);
+  const nightMode = () => state.mode === "overnight" || state.mode === "weekend";
+
+  function isRelaxed(t) {
+    const dep = t.depart_time;
+    return ((dep >= "17:00" && t.day_span === 1) || (dep <= "01:00" && t.day_span === 0)) &&
+      t.arrive_time >= "05:00" && t.arrive_time <= "12:00" && t.duration_min >= 300 && t.duration_min <= 1080;
+  }
+
+  function compareTrains(a, b) {
+    if (state.sortBy === "duration") return a.duration_min - b.duration_min;
+    if (state.sortBy === "recommend" && !!a.is_overnight_ideal !== !!b.is_overnight_ideal) {
+      return a.is_overnight_ideal ? -1 : 1;
+    }
+    // Prefer known fares in the same category, then the shortest train at that fare.
+    return Number(!!realPrice(b)) - Number(!!realPrice(a)) || priceOf(a) - priceOf(b) || a.duration_min - b.duration_min;
+  }
+
+  function matchingTrains(trains, unfiltered = false) {
+    return trains.filter(t => {
+      if (unfiltered) return true;
+      if (nightMode() && !t.is_overnight_ideal && !(state.includeLateNight && isRelaxed(t))) return false;
+      if (state.mode === "epic" && t.duration_min < 1440) return false;
+      if (state.filterShort && t.duration_min < 300) return false;
+      if (state.trainType === "znv" && !isRegular(t)) return false;
+      if (state.trainType === "d" && !isD(t)) return false;
+      return state.maxBudget >= 850 || priceOf(t) <= state.maxBudget;
+    }).sort(compareTrains);
+  }
+
+  function destination(raw, trains) {
+    const bestTrain = trains[0];
+    const known = trains.map(realPrice).filter(p => p != null);
+    const bestPrice = known.length ? Math.min(...known) : null;
+    const effectivePrice = bestPrice ?? Math.min(...trains.map(estimate));
+    const minDurationMin = Math.min(...trains.map(t => t.duration_min));
+    const maxDurationMin = Math.max(...trains.map(t => t.duration_min));
+    const recScore = (window.LoopPlanner.FAMOUS_CITIES.has(raw.to_city) ? 20 : 0) +
+      (raw.has_weekend_roundtrip ? 16 : 0) + (raw.has_overnight_ideal ? 12 : 0) +
+      Math.min(12, trains.length * 1.5) - minDurationMin / 180;
+    return { ...raw, filteredTrains: trains, bestTrain, bestPrice, effectivePrice, minDurationMin, maxDurationMin, recScore };
+  }
+
+  function filterAndRender() {
+    const data = state.cityData;
+    if (!data || state.mode === "loop") return;
+    if (state.selected) closeDrawer();
+    const q = state.searchQuery.trim().toUpperCase();
     const results = [];
+    let extra = 0;
     for (const d of data.destinations) {
-      // Mode filter at destination / train level
-      let trains = d.trains.slice();
-
-      if (state.mode === "overnight") {
-        trains = trains.filter((t) =>
-          state.includeLateNight ? (t.is_overnight_ideal || isRelaxedOvernight(t)) : t.is_overnight_ideal
-        );
-      } else if (state.mode === "weekend") {
-        if (!d.has_weekend_roundtrip) continue;
-        const ovTrains = trains.filter((t) =>
-          state.includeLateNight ? (t.is_overnight_ideal || isRelaxedOvernight(t)) : t.is_overnight_ideal
-        );
-        if (ovTrains.length) trains = ovTrains;
-      } else if (state.mode === "epic") {
-        trains = trains.filter((t) => t.duration_min >= 1440);
+      if (state.mode === "weekend" && !d.has_weekend_roundtrip) continue;
+      if (!d.has_overnight_ideal && d.trains.some(isRelaxed)) extra++;
+      let trains = matchingTrains(d.trains);
+      if (q && !d.to_city.includes(q)) {
+        trains = trains.filter(t => codeOf(t).includes(q) || t.train_code.includes(q));
       }
-
-      // Filter <5h short trips
-      if (state.filterShort && state.mode !== "epic") {
-        trains = trains.filter((t) => t.duration_min >= 300);
-      }
-
-      // Train type filter
-      if (state.trainType === "znv") {
-        trains = trains.filter(isTrainZNV);
-      } else if (state.trainType === "d") {
-        trains = trains.filter(isTrainD);
-      }
-
-      if (trains.length === 0) continue;
-
-      // Search filter (city or train code)
-      if (q) {
-        const matchCity = d.to_city.toLowerCase().includes(q);
-        const matchCode = trains.some((t) => (t.display_code || t.train_code).toLowerCase().includes(q));
-        if (!matchCity && !matchCode) continue;
-      }
-
-      // Price calculation
-      let bestRealPrice = Infinity;
-      let bestEstPrice = Infinity;
-      let minDur = Infinity;
-      let maxDur = 0;
-
-      for (const t of trains) {
-        const rp = getTrainPrice(t);
-        if (rp !== null && rp < bestRealPrice) bestRealPrice = rp;
-        const ep = estimatePrice(t);
-        if (ep < bestEstPrice) bestEstPrice = ep;
-        if (t.duration_min < minDur) minDur = t.duration_min;
-        if (t.duration_min > maxDur) maxDur = t.duration_min;
-      }
-
-      const effectivePrice = bestRealPrice < Infinity ? bestRealPrice : bestEstPrice;
-      if (effectivePrice > budgetCap) continue;
-
-      // Pick best representative train for the card preview
-      trains.sort((a, b) => {
-        if (a.is_overnight_ideal !== b.is_overnight_ideal) return a.is_overnight_ideal ? -1 : 1;
-        return a.duration_min - b.duration_min;
-      });
-
-      const famousBonus = window.LoopPlanner.FAMOUS_CITIES.has(d.to_city) ? 20 : 0;
-      const recScore =
-        famousBonus +
-        (d.has_weekend_roundtrip ? 16 : 0) +
-        (d.has_overnight_ideal ? 12 : 0) +
-        Math.min(12, trains.length * 1.5) -
-        minDur / 180;
-
-      results.push({
-        ...d,
-        filteredTrains: trains,
-        bestTrain: trains[0],
-        bestPrice: bestRealPrice < Infinity ? bestRealPrice : null,
-        effectivePrice,
-        isRealPrice: bestRealPrice < Infinity,
-        minDurationMin: minDur,
-        maxDurationMin: maxDur,
-        recScore
-      });
+      if (trains.length) results.push(destination(d, trains));
     }
-
-    // Sort
-    if (state.sortBy === "price") {
-      results.sort((a, b) => a.effectivePrice - b.effectivePrice);
-    } else if (state.sortBy === "duration") {
-      results.sort((a, b) => a.minDurationMin - b.minDurationMin);
-    } else {
-      results.sort((a, b) => b.recScore - a.recScore);
-    }
-
-    state.filteredDestinations = results;
-    updateStoryBanner(results.length);
-    renderDestCards(results);
-    mapInstance.setDirectData(state.originCity, results);
+    const score = d => state.sortBy === "price" ? d.effectivePrice :
+      state.sortBy === "duration" ? d.minDurationMin : -d.recScore;
+    results.sort((a, b) => score(a) - score(b));
+    state.destinations = results;
+    const count = results.length;
+    $("storyHeadline").innerHTML = `可达 <b>${count}</b> 座城`;
+    const rule = state.includeLateNight && nightMode() ? "含凌晨车，放宽至 17:00–次日 01:00 发车，05:00–12:00 到达。" : modes[state.mode][2];
+    $("ruleText").textContent = `${rule} 时刻表来自 ${data.train_date}，日期用于查票和行程图。约价按时长估算，实际车次、票价以 12306 为准。`;
+    const showExtra = extra && !q && state.trainType === "all" && state.maxBudget === defaults.maxBudget;
+    $("lateNightHint").textContent = showExtra ? `+${extra}城` : "";
+    $("activeFilterBadge").hidden = !hasFilters();
+    $("doneFilterBtn").textContent = `查看 ${count} 座城`;
+    $("randomDestBtn").disabled = $("shareBtn").disabled = !count;
+    renderCards(results);
+    map.setDirectData(state.originCity, results);
   }
 
-  function updateStoryBanner(count) {
-    const headline = document.getElementById("storyHeadline");
-    const subline = document.getElementById("storySubline");
-    const city = state.originCity;
-
-    if (state.mode === "overnight") {
-      headline.innerHTML = `从 <strong>${city}</strong> 睡一觉，可达 <strong class="accent-num">${count}</strong> 城`;
-      subline.textContent = state.includeLateNight
-        ? "已含凌晨深夜车（17:00–01:00 发车）"
-        : "18:00–23:59 发车 · 次日 05:30–11:30 到达 · 省 1 晚酒店";
-    } else if (state.mode === "weekend") {
-      headline.innerHTML = `<strong>${city}</strong> 周末双向卧铺 · <strong class="accent-num">${count}</strong> 城`;
-      subline.textContent = "周五晚睡过去 · 周日晚睡回来 · 周一早到家";
-    } else if (state.mode === "epic") {
-      headline.innerHTML = `<strong>${city}</strong> 24h+ 史诗长线 · <strong class="accent-num">${count}</strong> 城`;
-      subline.textContent = "横跨山河的慢火车风景线";
-    } else {
-      headline.innerHTML = `<strong>${city}</strong> 卧铺直达 · <strong class="accent-num">${count}</strong> 城`;
-      subline.textContent = "已聚合两地全部同城车站 · 点卡片看详情";
-    }
-
-    // Update active filter indicator dot
-    const hasCustomFilter =
-      state.trainType !== "all" ||
-      state.maxBudget < 850 ||
-      state.includeLateNight ||
-      !state.filterShort;
-    document.getElementById("activeFilterBadge").classList.toggle("hidden", !hasCustomFilter);
+  function hasFilters() {
+    return state.trainType !== "all" || state.maxBudget < 850 ||
+      (nightMode() && state.includeLateNight) || (state.mode === "all" && !state.filterShort);
   }
 
-  function renderDestCards(list) {
-    const container = document.getElementById("destCardList");
+  function badge(d) {
+    if (d.to_city.length > 4) return "";
+    if (state.mode === "epic") return '<span class="pill pill-blue">24h+</span>';
+    if (d.has_weekend_roundtrip) return '<span class="pill">周末往返</span>';
+    if (isD(d.bestTrain)) return '<span class="pill pill-blue">动卧</span>';
+    if (d.bestTrain.is_overnight_ideal) return '<span class="pill pill-amber">夕发朝至</span>';
+    return "";
+  }
+
+  function renderCards(list) {
+    const container = $("destCardList");
+    container.scrollTop = 0;
     if (!list.length) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-ico">🍃</div>
-          没有匹配的城市。<br/>点右上角「筛选」调高预算或打开含凌晨车试试。
-        </div>`;
+      const filtered = state.trainType !== "all" || state.maxBudget < defaults.maxBudget || state.searchQuery.trim();
+      const shortOnly = state.cityData.destinations.every(d => d.trains.every(t => t.duration_min < 300));
+      container.innerHTML = filtered
+        ? empty("没有符合条件的车次", "换个关键词，或试试放宽筛选条件。", "clear", "清除搜索和筛选")
+        : shortOnly
+        ? empty("目前只有短途直达车", `从${state.originCity}出发的直达车均不足 5 小时。`, "short", "查看短途车次")
+        : empty("暂时没有匹配的目的地", `从${state.originCity}出发，试试其他出行方式。`,
+          state.mode === "all" ? "short" : "all", state.mode === "all" ? "包含短途车次" : "查看全部直达");
       return;
     }
-
-    const html = list.map((d) => {
-      const bt = d.bestTrain;
-      const code = bt.display_code || bt.train_code;
-      const spanHtml = bt.day_span > 0 ? `<span class="day-span-sup">+${bt.day_span}</span>` : "";
-
-      // Show at most 1 clean high-signal badge per card
-      let singleBadge = "";
-      if (d.has_weekend_roundtrip) {
-        singleBadge = `<span class="pill pill-red">周末往返</span>`;
-      } else if (d.maxDurationMin >= 1440) {
-        singleBadge = `<span class="pill pill-blue">24h+</span>`;
-      } else if (d.has_sleeper_d && !d.has_sleeper_znv) {
-        singleBadge = `<span class="pill pill-blue">动卧</span>`;
-      }
-
-      const priceHtml = d.isRealPrice
-        ? `<div class="card-price">¥${d.bestPrice}</div>`
-        : `<div class="card-price card-price-est">约¥${d.effectivePrice}</div>`;
-
-      const isSel = state.selectedDest && state.selectedDest.to_city === d.to_city;
-
-      return `
-        <article class="dest-card ${isSel ? "selected" : ""}" data-city="${d.to_city}" role="listitem">
-          <div class="card-top">
-            <div class="card-city-wrap">
-              <span class="card-city-name">${d.to_city}</span>
-              ${singleBadge}
-            </div>
-            ${priceHtml}
-          </div>
-          <div class="train-preview-row">
-            <span><span class="train-code-tag">${code}</span> · 共${d.filteredTrains.length}趟</span>
-            <span class="train-times">${bt.depart_time} → ${bt.arrive_time}${spanHtml} · ${fmtDur(bt.duration_min)}</span>
-          </div>
-          ${renderSleepBarHtml(bt, false)}
-        </article>
-      `;
-    }).join("");
-
-    container.innerHTML = html;
-
-    // Bind hover & click
-    container.querySelectorAll(".dest-card").forEach((el) => {
-      const city = el.dataset.city;
-      const destObj = list.find((x) => x.to_city === city);
-      el.addEventListener("mouseenter", () => mapInstance.setHoveredCity(city));
-      el.addEventListener("mouseleave", () => mapInstance.setHoveredCity(null));
-      el.addEventListener("click", () => openDestDrawer(destObj));
-    });
+    container.innerHTML = list.map((d, i) => {
+      const t = d.bestTrain;
+      const city = d.to_city;
+      const multiple = d.filteredTrains.length > 1;
+      const starting = multiple && priceOf(t) === d.effectivePrice && (realPrice(t) || !d.bestPrice);
+      const price = starting ? d.effectivePrice : priceOf(t);
+      return `<article class="dest-card" data-city="${city}" data-index="${i}" role="listitem">
+        <button class="card-main" aria-label="${city}，${codeOf(t)}，${t.depart_time} 出发，${t.day_span ? t.day_span + ' 天后' : '当日'} ${t.arrive_time} 到达，历时 ${fmtDur(t.duration_min)}，${realPrice(t) ? '' : '约'}${price} 元，共 ${d.filteredTrains.length} 趟">
+          <span class="card-city-wrap">
+            <span class="card-city-name ${city.length > 4 ? "long" : ""}">${city}</span>
+            ${badge(d)}
+          </span>
+          <span class="card-times">${t.depart_time}${icon("arrow", "long-arrow")}${t.arrive_time}${t.day_span ? `<sup class="day-tag">+${t.day_span}</sup>` : ""}</span>
+          <span class="card-price">${realPrice(t) ? "" : "<small>约</small>"}<i>¥</i>${price}${starting ? "<small>起</small>" : ""}</span>
+          <span class="card-foot">${codeOf(t)} <i></i> ${fmtDur(t.duration_min)} <i></i> 共 ${d.filteredTrains.length} 趟</span>
+        </button>
+        <button class="round-btn heart-btn" data-save="${city}">${icon("heart")}</button>
+      </article>`;
+    }).join("") + `<p class="data-note">时刻表 ${state.cityData.train_date} · 票价和余票以 12306 为准</p>`;
+    syncHearts();
   }
 
-  // =========================================================================
-  // Slide-over Ticket Detail Drawer (Supports Outbound & Return Tickets!)
-  // =========================================================================
-  function filterTrainsForCurrentMode(rawTrains) {
-    let trains = (rawTrains || []).slice();
-    if (state.mode === "overnight" || state.mode === "weekend") {
-      const ov = trains.filter((t) =>
-        state.includeLateNight ? (t.is_overnight_ideal || isRelaxedOvernight(t)) : t.is_overnight_ideal
-      );
-      if (ov.length || state.mode === "overnight") trains = ov;
-    } else if (state.mode === "epic") {
-      trains = trains.filter((t) => t.duration_min >= 1440);
-    }
-    if (state.filterShort && state.mode !== "epic") {
-      trains = trains.filter((t) => t.duration_min >= 300);
-    }
-    if (state.trainType === "znv") trains = trains.filter(isTrainZNV);
-    else if (state.trainType === "d") trains = trains.filter(isTrainD);
-
-    trains.sort((a, b) => {
-      if (a.is_overnight_ideal !== b.is_overnight_ideal) return a.is_overnight_ideal ? -1 : 1;
-      return a.duration_min - b.duration_min;
-    });
-    return trains;
+  function showInfo(show) {
+    if (show && mobile.matches && $("directView").clientHeight < 310) snapTo("full");
+    $("storySubline").classList.toggle("hidden", !show);
+    $("infoBtn").setAttribute("aria-expanded", String(show));
   }
 
-  function renderDrawerContent() {
-    const destObj = state.selectedDest;
-    if (!destObj) return;
-
-    const isReturn = state.drawerDir === "return";
-    const fromCity = isReturn ? destObj.to_city : state.originCity;
-    const toCity = isReturn ? state.originCity : destObj.to_city;
-    const fromCode = isReturn ? destObj.to_telecode : state.currentCityData?.source_telecode;
-    const toCode = isReturn ? state.currentCityData?.source_telecode : destObj.to_telecode;
-    const queryDate = isReturn ? addDays(state.travelDate, 2) : state.travelDate;
-
-    document.getElementById("drawerFromCity").textContent = fromCity;
-    document.getElementById("drawerToCity").textContent = toCity;
-    document.getElementById("drawerArrow").textContent = isReturn ? "⟵" : "⟶";
-
-    document.querySelectorAll("#drawerDirTabs .drawer-dir-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.dir === state.drawerDir);
-    });
-
-    const link12306 = build12306Url(fromCity, fromCode, toCity, toCode, queryDate);
-    const btn12306 = document.getElementById("drawer12306Btn");
-    btn12306.href = link12306;
-    btn12306.textContent = isReturn ? "🎫 12306 查返程余票" : "🎫 12306 查去程余票";
-
-    document.getElementById("drawerPriceNote").textContent = isReturn
-      ? `返程日：${queryDate}（出发+2天 · 周日晚返程）`
-      : `去程日：${queryDate}（${fromCode || ""}→${toCode || ""}）`;
-
-    const listEl = document.getElementById("drawerTrainList");
-
-    if (isReturn && state.drawerReturnData === "loading") {
-      document.getElementById("drawerMeta").textContent = `正在读取 ${destObj.to_city} → ${state.originCity} 返程车次...`;
-      listEl.innerHTML = `<div class="empty-state">正在读取返程车次数据...</div>`;
-      return;
-    }
-
-    const trains = isReturn
-      ? (state.drawerReturnData && state.drawerReturnData.filteredTrains) || []
-      : destObj.filteredTrains;
-
-    const totalRaw = isReturn
-      ? (state.drawerReturnData && state.drawerReturnData.dest ? state.drawerReturnData.dest.trains.length : 0)
-      : destObj.trains.length;
-
-    if (!trains.length) {
-      document.getElementById("drawerMeta").textContent = `${fromCity} → ${toCity} · 暂无直达卧铺车次`;
-      listEl.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-ico">🚂</div>
-          ${fromCity} ⟶ ${toCity} 当前暂无直达卧铺。<br/>
-          可以点右上角 <strong>「设为出发地」</strong> 看看从 ${destObj.to_city} 出发能睡去哪！
-        </div>`;
-      return;
-    }
-
-    let minReal = Infinity;
-    let minEst = Infinity;
-    for (const t of trains) {
-      const rp = getTrainPrice(t);
-      if (rp !== null && rp < minReal) minReal = rp;
-      const ep = estimatePrice(t);
-      if (ep < minEst) minEst = ep;
-    }
-    const priceDesc = minReal < Infinity ? `硬卧 ¥${minReal} 起` : `参考约 ¥${minEst} 起`;
-    document.getElementById("drawerMeta").textContent =
-      `当前 ${trains.length} 趟 / 共 ${totalRaw} 趟 · ${priceDesc}`;
-
-    listEl.innerHTML = trains.map((t) => {
-      const code = t.display_code || t.train_code;
-      const spanTxt = t.day_span > 0 ? `+${t.day_span}天` : "当日";
-      const seats = [];
-      if (t.yw_price) seats.push(`<span class="seat-chip">硬卧 <strong>¥${t.yw_price}</strong></span>`);
-      if (t.rw_price) seats.push(`<span class="seat-chip">软卧 <strong>¥${t.rw_price}</strong></span>`);
-      if (t.srrb_price) seats.push(`<span class="seat-chip">动卧 <strong>¥${t.srrb_price}</strong></span>`);
-      if (t.yz_price) seats.push(`<span class="seat-chip">硬座 ¥${t.yz_price}</span>`);
-      if (!seats.length) {
-        seats.push(`<span class="seat-chip">预估卧铺 <strong>约¥${estimatePrice(t)}</strong></span>`);
-      }
-
-      return `
-        <div class="train-ticket-item ${t.is_overnight_ideal ? "ideal" : ""}">
-          <div class="ticket-head">
-            <div class="ticket-code-group">
-              <span class="ticket-code">${code}</span>
-              <span class="pill ${isTrainD(t) ? "pill-blue" : "pill-green"}">${t.category}</span>
-              ${t.is_overnight_ideal ? `<span class="pill pill-amber">睡一觉到</span>` : ""}
-            </div>
-            <span class="pill pill-red">${spanTxt}</span>
-          </div>
-          <div class="ticket-time-grid">
-            <div class="time-col">
-              <div class="t-val">${t.depart_time}</div>
-              <div class="t-station">${t.from_station}</div>
-            </div>
-            <div class="dur-col">
-              <div>${fmtDur(t.duration_min)}</div>
-              <div class="dur-line"></div>
-            </div>
-            <div class="time-col right">
-              <div class="t-val">${t.arrive_time}</div>
-              <div class="t-station">${t.to_station}</div>
-            </div>
-          </div>
-          ${renderSleepBarHtml(t, true)}
-          <div class="ticket-prices">
-            <div class="seat-chips">${seats.join("")}</div>
-            <a class="ghost-mini-btn" href="${link12306}" target="_blank" rel="noopener noreferrer">12306 查票 ↗</a>
-          </div>
-        </div>
-      `;
-    }).join("");
+  function hideFilters() {
+    $("filterDrawer").classList.add("hidden");
+    $("toggleFilterBtn").classList.remove("active");
+    $("toggleFilterBtn").setAttribute("aria-expanded", "false");
   }
 
-  async function openDestDrawer(destObj) {
-    if (!destObj) return;
-    state.selectedDest = destObj;
-    state.drawerDir = "outbound";
-    state.drawerReturnData = "loading";
-    mapInstance.setSelectedCity(destObj.to_city);
+  function resetFilters(clearSearch = false) {
+    Object.assign(state, defaults);
+    $("budgetSlider").value = state.maxBudget;
+    $("budgetValueLabel").textContent = "不限";
+    $("includeLateNight").checked = false;
+    $("filterShort").checked = true;
+    active("#trainTypeGroup button", document.querySelector('[data-type="all"]'));
+    if (clearSearch) state.searchQuery = $("destSearchInput").value = "";
+  }
 
-    document.querySelectorAll(".dest-card").forEach((el) => {
-      el.classList.toggle("selected", el.dataset.city === destObj.to_city);
-    });
+  // The same date and city codes drive both the ticket drawer and the loop itinerary.
+  const ticketForm = "https://kyfw.12306.cn/otn/leftTicket/init";
+  function ticketURL(from, to, date, fromCode, toCode) {
+    const fc = fromCode || state.telecodes.get(from);
+    const tc = toCode || state.telecodes.get(to);
+    if (!fc || !tc) return ticketForm;
+    const start = encodeURIComponent(from) + "," + fc;
+    const end = encodeURIComponent(to) + "," + tc;
+    return `${ticketForm}?linktypeid=dc&fs=${start}&ts=${end}&date=${date}&flag=N,N,Y`;
+  }
 
-    document.getElementById("outboundCountTag").textContent = `(${destObj.filteredTrains.length}趟)`;
-    document.getElementById("returnCountTag").textContent = `(读取中...)`;
+  function currentTrip() {
+    const back = state.direction === "return";
+    const from = back ? state.selected.to_city : state.originCity;
+    const to = back ? state.originCity : state.selected.to_city;
+    const data = back ? state.returnData : state.selected;
+    const date = back ? state.returnDate : state.travelDate;
+    const trains = data?.filteredTrains || [];
+    const url = ticketURL(from, to, date, back ? state.selected.to_telecode : null, back ? null : state.selected.to_telecode);
+    return { back, from, to, date, trains, url, data };
+  }
 
-    const drawer = document.getElementById("detailDrawer");
-    drawer.classList.remove("hidden");
-    renderDrawerContent();
+  function trainTicket(t, url) {
+    const seats = [["硬卧", t.yw_price], ["软卧", t.rw_price], ["动卧", t.srrb_price], ["硬座", t.yz_price]]
+      .filter(([, price]) => price > 0);
+    if (!realPrice(t)) seats.unshift(["卧铺约", estimate(t)]);
+    const priceTags = seats.map(([name, price]) => `<span>${name} <strong>¥${price}</strong></span>`).join("");
+    return `<article class="train-ticket-item">
+      <div class="ticket-head"><strong>${codeOf(t)}</strong>
+        <span class="pill ${isD(t) ? "pill-blue" : ""}">${t.category}</span>
+        ${t.is_overnight_ideal ? '<span class="pill pill-amber">夕发朝至</span>' : ""}
+        <small>${t.day_span > 1 ? `+${t.day_span} 天` : t.day_span ? "次日到" : "当日到"}</small>
+      </div>
+      <div class="ticket-time-grid">
+        <div class="time-col"><strong>${t.depart_time}</strong>${t.from_station}</div>
+        <div class="dur-col">${fmtDur(t.duration_min)}<div class="dur-line"></div></div>
+        <div class="time-col right"><strong>${t.arrive_time}</strong>${t.to_station}</div>
+      </div>
+      <div class="ticket-prices"><div class="seat-chips">${priceTags}</div>
+        <a class="text-btn" href="${url}" target="_blank" rel="noopener noreferrer">查票 ${icon("launch")}</a>
+      </div>
+    </article>`;
+  }
 
-    // Load real return trains from data/cities/{to_city}.json
-    const targetCity = destObj.to_city;
-    const originCity = state.originCity;
+  function renderDrawer() {
+    if (!state.selected) return;
+    const { back, from, to, date, trains, url, data } = currentTrip();
+    const loading = back && !state.returnData;
+    $("shareLabel").textContent = trains.length ? "分享行程" : "分享地图";
+    $("shareBtn").disabled = !trains.length && !state.destinations.length;
+    $("drawerFromCity").textContent = from;
+    $("drawerToCity").textContent = to;
+    $("routeTitle").classList.toggle("long", from.length + to.length > 8);
+    $("drawerSetOriginBtn").textContent = `从${state.selected.to_city}出发`;
+    $("drawerSetOriginBtn").hidden = !state.telecodes.has(state.selected.to_city);
+    $("drawerPriceNote").textContent = (back ? "返程 " : "去程 ") + shortDate(date);
+    $("drawerDateInput").value = date;
+    $("drawer12306Btn").href = url;
+    $("shareTicketBtn").disabled = !trains.length;
+    $("dataNote").textContent = url === ticketForm ? "缺少车站电报码，请在 12306 手动选择车站和日期" :
+      `时刻表 ${state.cityData.train_date} · 票价和余票以 12306 为准`;
+    $("drawerMeta").textContent = loading ? "正在查找返程…" : !trains.length ? "暂无匹配车次" :
+      `${trains.length} 趟车 · 卧铺${data.bestPrice ? "" : "约"} ¥${data.effectivePrice} 起`;
+    active(".drawer-dir-btn", document.querySelector(`.drawer-dir-btn[data-dir="${state.direction}"]`));
+    const list = $("drawerTrainList");
+    list.scrollTop = 0;
+    if (loading) list.innerHTML = empty("正在查找返程…");
+    else if (data?.error) list.innerHTML = empty("返程数据读取失败", "请检查网络后重试。", "retry-return", "重新加载");
+    else if (trains.length) list.innerHTML = trains.map(t => trainTicket(t, url)).join("");
+    else if (data?.trains?.length) list.innerHTML = empty("当前条件下没有车次", "可查看这条线路的所有直达车次。", "expand-trains", "查看全部直达");
+    else list.innerHTML = empty("暂无直达卧铺", "试试其他城市，或到 12306 查询最新车次。");
+  }
+
+  async function loadReturn() {
+    const id = ++returnId;
+    const target = state.selected.to_city;
+    const origin = state.originCity;
+    state.returnData = null;
+    $("returnCountTag").textContent = "…";
+    if (state.direction === "return") renderDrawer();
     try {
-      const returnCityJson = await ensureCityData(targetCity);
-      // Guard against user switching cities before fetch finished
-      if (!state.selectedDest || state.selectedDest.to_city !== targetCity) return;
-      const revDest = (returnCityJson.destinations || []).find((d) => d.to_city === originCity) || null;
-      const revTrains = revDest ? filterTrainsForCurrentMode(revDest.trains) : [];
-      state.drawerReturnData = { dest: revDest, filteredTrains: revTrains };
-      document.getElementById("returnCountTag").textContent = `(${revTrains.length}趟)`;
-      if (state.drawerDir === "return") {
-        renderDrawerContent();
-      }
+      const other = state.telecodes.has(target) ? await cityData(target) : null;
+      if (id !== returnId) return;
+      const reverse = other?.destinations.find(d => d.to_city === origin);
+      const trains = reverse ? matchingTrains(reverse.trains, state.selected.unfiltered) : [];
+      state.returnData = trains.length ? destination(reverse, trains) : { ...reverse, filteredTrains: [] };
+      $("returnCountTag").textContent = `(${trains.length})`;
     } catch {
-      if (!state.selectedDest || state.selectedDest.to_city !== targetCity) return;
-      state.drawerReturnData = { dest: null, filteredTrains: [] };
-      document.getElementById("returnCountTag").textContent = `(0趟)`;
-      if (state.drawerDir === "return") {
-        renderDrawerContent();
-      }
+      if (id !== returnId) return;
+      state.returnData = { error: true };
+      $("returnCountTag").textContent = "";
     }
+    if (state.direction === "return") renderDrawer();
+  }
+
+  function openDrawer(d, scroll = false) {
+    if (!d) return;
+    hideFilters();
+    state.selected = d;
+    state.direction = "outbound";
+    state.returnDate = addDays(state.travelDate, 2);
+    $("outboundCountTag").textContent = `(${d.filteredTrains.length})`;
+    $("detailDrawer").classList.remove("hidden");
+    $("drawerShade").classList.remove("hidden");
+    main.classList.add("has-drawer");
+    syncPanelInert();
+    all(".dest-card").forEach(el => {
+      const selected = el.dataset.city === d.to_city;
+      el.classList.remove("highlighted");
+      el.classList.toggle("selected", selected);
+      if (selected && scroll) el.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "instant" : "smooth" });
+    });
+    map.setHoveredCity(null);
+    map.setSelectedCity(d.to_city);
+    renderDrawer();
+    syncHearts();
+    loadReturn();
+    $("closeDrawerBtn").focus({ preventScroll: true });
   }
 
   function closeDrawer() {
-    document.getElementById("detailDrawer").classList.add("hidden");
-    state.selectedDest = null;
-    if (mapInstance) mapInstance.setSelectedCity(null);
-    document.querySelectorAll(".dest-card.selected").forEach((el) => el.classList.remove("selected"));
+    if (!state.selected) return;
+    returnId++;
+    const selected = document.querySelector(".dest-card.selected");
+    const restoreFocus = $("detailDrawer").contains(document.activeElement);
+    $("detailDrawer").classList.add("hidden");
+    $("drawerShade").classList.add("hidden");
+    main.classList.remove("has-drawer");
+    state.selected = null;
+    $("shareLabel").textContent = "分享地图";
+    $("shareBtn").disabled = !state.destinations.length;
+    state.returnData = null;
+    syncPanelInert();
+    map.setSelectedCity(null);
+    selected?.classList.remove("selected");
+    if (restoreFocus) (selected?.querySelector(".card-main") || $("originPickerBtn")).focus({ preventScroll: true });
   }
 
-  // =========================================================================
-  // Multi-Day Loop Planner Mode
-  // =========================================================================
-  async function runLoopPlanning() {
-    const container = document.getElementById("loopItineraryContainer");
-    const tabsEl = document.getElementById("loopCandidateTabs");
-    container.innerHTML = `<div class="empty-state"><div class="empty-state-ico">🧭</div>正在 6,419 条夕发朝至夜车网络中为您串起闭环...</div>`;
-    tabsEl.innerHTML = "";
-
-    const graph = await ensureOvernightGraph();
-    if (!graph[state.originCity]) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-ico">🌙</div>
-          <strong>${state.originCity}</strong> 暂无标准夕发朝至闭环出边。<br/>
-          建议在左上角切换至附近的铁路大枢纽（如 南京 / 武汉 / 西安 / 北京 / 郑州 / 广州）体验多日卧铺大环线！
-        </div>`;
-      mapInstance.setLoopData(state.originCity, null);
-      return;
-    }
-
-    const loops = window.LoopPlanner.planLoops({
-      origin: state.originCity,
-      stops: state.loopStops,
-      direction: state.loopDir,
-      mustVisit: state.loopMustVisit,
-      seed: state.loopSeed,
-      graph,
-      coords: state.cityCoords,
-      limit: 5
-    });
-
-    state.loopCandidates = loops;
-    state.activeLoopIndex = 0;
-
-    if (!loops.length) {
-      const mustTip = state.loopMustVisit
-        ? `从 <strong>${state.originCity}</strong> 出发经 <strong>${state.loopMustVisit}</strong> 的 ${state.loopStops} 城夕发朝至闭环暂未连通，试试调整天数（如 5天·4城）或清除必去城市。`
-        : `当前条件下未找到可行闭环，试试调整游玩天数或方向偏好。`;
-      container.innerHTML = `<div class="empty-state"><div class="empty-state-ico">🗺️</div>${mustTip}</div>`;
-      mapInstance.setLoopData(state.originCity, null);
-      return;
-    }
-
-    renderLoopTabs();
-    renderActiveLoop();
-  }
-
-  function renderLoopTabs() {
-    const tabsEl = document.getElementById("loopCandidateTabs");
-    tabsEl.innerHTML = state.loopCandidates.map((lp, idx) => `
-      <button class="loop-tab-btn ${idx === state.activeLoopIndex ? "active" : ""}" data-idx="${idx}" type="button">
-        方案 ${idx + 1} · ¥${lp.totalPrice}
-      </button>
-    `).join("");
-
-    tabsEl.querySelectorAll(".loop-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeLoopIndex = Number(btn.dataset.idx);
-        renderLoopTabs();
-        renderActiveLoop();
-      });
-    });
-  }
-
-  function renderActiveLoop() {
-    const loop = state.loopCandidates[state.activeLoopIndex];
-    const container = document.getElementById("loopItineraryContainer");
-    if (!loop) return;
-
-    mapInstance.setLoopData(state.originCity, loop);
-
-    const firstLeg = loop.legs[0];
-    const firstLegUrl = build12306Url(
-      firstLeg.from,
-      state.telecodeMap[firstLeg.from],
-      firstLeg.to,
-      state.telecodeMap[firstLeg.to],
-      state.travelDate
-    );
-
-    let dayOffset = 0;
-
-    const shortDate = (ds) => ds.slice(5).replace("-", "/");
-    const stationHint = (city, station) => (station && station !== city ? ` (${station})` : "");
-
-    let timelineHtml = `
-      <div class="tl-node tl-node-origin">
-        <span class="tl-dot tl-dot-origin"></span>
-        <div class="tl-node-body">
-          <div class="tl-city-row">
-            <strong class="tl-city">${state.originCity}</strong>
-            <span class="tl-date">${shortDate(state.travelDate)} 晚出发</span>
-          </div>
-        </div>
-      </div>
-    `;
-
-    loop.legs.forEach((leg, i) => {
-      const e = leg.edge;
-      const legDate = addDays(state.travelDate, dayOffset);
-      const url = build12306Url(
-        leg.from,
-        state.telecodeMap[leg.from],
-        leg.to,
-        state.telecodeMap[leg.to],
-        legDate
-      );
-      const isReturn = i === loop.legs.length - 1;
-      const depSt = stationHint(leg.from, e.fs);
-      const arrSt = stationHint(leg.to, e.ts);
-      const stNote = depSt || arrSt ? `${e.fs}→${e.ts} · ` : "";
-
-      // Level 2: Quiet Night-Train Rail Connector
-      timelineHtml += `
-        <div class="tl-leg" data-leg="${i}">
-          <div class="tl-leg-main">
-            <span class="tl-train-code">${e.c}</span>
-            <span class="tl-train-time">${e.dep}–${e.arr}</span>
-            <span class="tl-train-dur">${fmtDur(e.dur)}</span>
-            <span class="tl-train-price">¥${Math.round(e.p)}</span>
-          </div>
-          <div class="tl-leg-sub">
-            <span>${stNote}${e.cat === "D" ? "动卧" : "硬卧"} · ${shortDate(legDate)}晚</span>
-            <a class="tl-ticket-link" href="${url}" target="_blank" rel="noopener noreferrer">查票 ↗</a>
-          </div>
-        </div>
-      `;
-
-      dayOffset += 1;
-
-      if (!isReturn) {
-        const stayCity = leg.to;
-        const stayDate = addDays(state.travelDate, dayOffset);
-        const isPinned = state.loopMustVisit === stayCity;
-
-        // Level 1: Primary City Node
-        timelineHtml += `
-          <div class="tl-node">
-            <span class="tl-dot">${i + 1}</span>
-            <div class="tl-node-body">
-              <div class="tl-city-row">
-                <div class="tl-city-left">
-                  <strong class="tl-city">${stayCity}</strong>
-                  <span class="tl-date">${shortDate(stayDate)} 游玩</span>
-                </div>
-                <button class="pin-must-btn ${isPinned ? "pinned" : ""}" data-pin="${stayCity}" type="button">
-                  ${isPinned ? "已锁必去" : "设为必去"}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
+  // Multi-day loops reuse the existing planner and its ranking rules.
+  async function planLoop(id = ++loadId) {
+    if (state.mode !== "loop" || !state.cityIndex.length) return;
+    const view = $("loopItineraryContainer");
+    $("shareBtn").disabled = true;
+    state.loops = [];
+    state.loopIndex = 0;
+    state.mustVisit = $("mustVisitInput").value.trim();
+    $("loopCandidateTabs").textContent = "";
+    view.innerHTML = empty("正在规划卧铺环线…");
+    try {
+      if (!state.graph) {
+        const [graph] = await Promise.all([readData("data/overnight_graph.json"), loadCoordinates()]);
+        state.graph = graph;
+        const cities = Object.keys(state.graph).sort((a, b) => a.localeCompare(b, "zh-CN"));
+        $("graphCityDatalist").innerHTML = cities.map(c => `<option value="${c}"></option>`).join("");
+      }
+      if (id !== loadId) return;
+      const { graph, originCity, loopStops, loopDir, mustVisit, loopSeed, cityCoords } = state;
+      if (!owns(graph, originCity)) {
+        view.innerHTML = empty("这里暂时没有可选环线", "试试从附近的铁路枢纽出发。", "origin", "切换出发地");
+      } else if (mustVisit && (!owns(graph, mustVisit) || mustVisit === originCity)) {
+        view.innerHTML = empty("请换一个必去城市", "请选择候选列表中不同于出发地的城市。", "unpin", "清除必去城市");
       } else {
-        const homeDate = addDays(state.travelDate, dayOffset);
-        timelineHtml += `
-          <div class="tl-node tl-node-end">
-            <span class="tl-dot tl-dot-origin"></span>
-            <div class="tl-node-body">
-              <div class="tl-city-row">
-                <strong class="tl-city">${state.originCity}</strong>
-                <span class="tl-date">${shortDate(homeDate)} 早回到起点</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    });
-
-    container.innerHTML = `
-      <div class="loop-summary-bar">
-        <div class="loop-kpi-row">
-          <div class="loop-kpi-price">¥${loop.totalPrice}</div>
-          <div class="loop-kpi-meta">${loop.cities.length} 城 · ${loop.legs.length} 程夕发朝至卧铺</div>
-        </div>
-        <div class="loop-cta-row">
-          <a class="btn-12306" style="flex:1" href="${firstLegUrl}" target="_blank" rel="noopener noreferrer">
-            查第 1 程 (${firstLeg.from}→${firstLeg.to})
-          </a>
-          <button id="exportPostcardBtn" class="btn-secondary" type="button">明信片</button>
-        </div>
-      </div>
-      <div class="loop-timeline">
-        ${timelineHtml}
-      </div>
-    `;
-
-    // Hover linkage: hovering a train leg in the timeline highlights that leg on the map
-    container.querySelectorAll(".tl-leg").forEach((el) => {
-      const idx = Number(el.dataset.leg);
-      el.addEventListener("mouseenter", () => mapInstance.setHoveredLeg(idx));
-      el.addEventListener("mouseleave", () => mapInstance.setHoveredLeg(-1));
-    });
-
-    // Pin must-visit city button
-    container.querySelectorAll(".pin-must-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const city = btn.dataset.pin;
-        state.loopMustVisit = state.loopMustVisit === city ? "" : city;
-        document.getElementById("mustVisitInput").value = state.loopMustVisit;
-        document.getElementById("clearMustVisitBtn").classList.toggle("hidden", !state.loopMustVisit);
-        state.loopSeed += 1;
-        runLoopPlanning();
-      });
-    });
-
-    // Export postcard button
-    const expBtn = document.getElementById("exportPostcardBtn");
-    if (expBtn) {
-      expBtn.addEventListener("click", () => openPostcardModal(loop));
-    }
-  }
-
-  function openPostcardModal(loop) {
-    const modal = document.getElementById("postcardModal");
-    const canvas = document.getElementById("postcardCanvas");
-    window.PostcardExport.renderLoopPostcard(
-      canvas,
-      loop,
-      state.originCity,
-      state.travelDate,
-      state.cityCoords
-    );
-    modal.classList.remove("hidden");
-  }
-
-  // =========================================================================
-  // Origin City Popover
-  // =========================================================================
-  function renderOriginPopover(filterText = "") {
-    const hotEl = document.getElementById("hotOriginChips");
-    if (hotEl.children.length === 0) {
-      hotEl.innerHTML = HOT_HUBS.map((c) =>
-        `<button class="hot-chip ${c === state.originCity ? "active" : ""}" data-city="${c}" type="button">${c}</button>`
-      ).join("");
-      hotEl.querySelectorAll(".hot-chip").forEach((btn) => {
-        btn.addEventListener("click", () => switchOriginCity(btn.dataset.city));
-      });
-    }
-
-    const q = filterText.trim().toLowerCase();
-    const matched = state.cityIndex.filter((item) =>
-      !q || item.city.toLowerCase().includes(q) || item.telecode.toLowerCase().includes(q)
-    );
-
-    document.getElementById("originCountBadge").textContent = `${matched.length} 城`;
-    const listEl = document.getElementById("originCityList");
-    listEl.innerHTML = matched.slice(0, 80).map((item) => `
-      <button class="origin-item" data-city="${item.city}" type="button">
-        <span><strong>${item.city}</strong> <small style="color:var(--ink-muted)">${item.telecode}</small></span>
-        <span class="origin-item-meta">直达 ${item.destination_count} · 夜车 ${item.overnight_destination_count}</span>
-      </button>
-    `).join("");
-
-    listEl.querySelectorAll(".origin-item").forEach((btn) => {
-      btn.addEventListener("click", () => switchOriginCity(btn.dataset.city));
-    });
-  }
-
-  // =========================================================================
-  // Event Binding & Boot
-  // =========================================================================
-  function bindUI() {
-    // Date input
-    const dateInput = document.getElementById("travelDateInput");
-    dateInput.value = state.travelDate;
-    dateInput.addEventListener("change", (e) => {
-      if (e.target.value) {
-        state.travelDate = e.target.value;
-        if (state.selectedDest) renderDrawerContent();
-        if (state.mode === "loop" && state.loopCandidates.length) renderActiveLoop();
-      }
-    });
-
-    // Theme toggle
-    const themeBtn = document.getElementById("themeToggleBtn");
-    themeBtn.addEventListener("click", () => {
-      state.theme = state.theme === "day" ? "night" : "day";
-      document.documentElement.setAttribute("data-theme", state.theme);
-      document.getElementById("themeIcon").textContent = state.theme === "day" ? "🌙" : "☀️";
-      mapInstance.setTheme(state.theme);
-    });
-
-    // Left floating island: side collapse on PC + 3-snap draggable bottom sheet (peek / mid / full) on mobile
-    const leftIsland = document.getElementById("leftIsland");
-    const collapseBtn = document.getElementById("collapseIslandBtn");
-    if (leftIsland && collapseBtn) {
-      let sheetSnap = "mid"; // "peek" | "mid" | "full"
-
-      const getSnapHeights = () => {
-        const vh = window.innerHeight;
-        const topbarEl = document.querySelector(".floating-topbar");
-        const topBottom = topbarEl ? topbarEl.getBoundingClientRect().bottom : 96;
-        const peekH = 62;
-        const midH = Math.round(vh * 0.46);
-        const fullH = Math.max(midH + 100, Math.round(vh - topBottom - 10));
-        return { peekH, midH, fullH };
-      };
-
-      const applySheetSnap = (snap, animate = true) => {
-        if (window.innerWidth > 768) {
-          leftIsland.style.removeProperty("--sheet-h");
-          return;
-        }
-        sheetSnap = snap;
-        const { peekH, midH, fullH } = getSnapHeights();
-        const targetH = snap === "peek" ? peekH : snap === "full" ? fullH : midH;
-        if (!animate) leftIsland.classList.add("dragging");
-        leftIsland.style.setProperty("--sheet-h", `${targetH}px`);
-        if (!animate) {
-          requestAnimationFrame(() => leftIsland.classList.remove("dragging"));
-        }
-        // Re-frame map smoothly into the remaining visible middle area
-        setTimeout(() => mapInstance.resetView(), 290);
-      };
-
-      const updateLayoutMode = () => {
-        if (window.innerWidth <= 768) {
-          leftIsland.classList.remove("collapsed");
-          collapseBtn.textContent = "";
-          applySheetSnap(sheetSnap, false);
-        } else {
-          leftIsland.style.removeProperty("--sheet-h");
-          const isCollapsed = leftIsland.classList.contains("collapsed");
-          collapseBtn.textContent = isCollapsed ? "›" : "‹";
-        }
-      };
-
-      updateLayoutMode();
-      window.addEventListener("resize", updateLayoutMode);
-
-      // Click on handle: PC toggles left collapse; Mobile cycles peek <-> mid <-> full
-      collapseBtn.addEventListener("click", () => {
-        if (window.innerWidth > 768) {
-          leftIsland.classList.toggle("collapsed");
-          updateLayoutMode();
-          mapInstance.resetView();
-        } else {
-          if (sheetSnap === "peek") applySheetSnap("mid");
-          else if (sheetSnap === "mid") applySheetSnap("peek");
-          else applySheetSnap("mid");
-        }
-      });
-
-      // Touch & Pointer 1:1 Dragging on handle bar & panel header (mobile)
-      let draggingSheet = false;
-      let dragStartY = 0;
-      let dragStartH = 0;
-      let dragLastY = 0;
-      let dragLastTime = 0;
-      let dragVelocity = 0;
-
-      const startDrag = (clientY) => {
-        if (window.innerWidth > 768) return;
-        draggingSheet = true;
-        dragStartY = clientY;
-        dragLastY = clientY;
-        dragLastTime = performance.now();
-        dragVelocity = 0;
-        dragStartH = leftIsland.getBoundingClientRect().height;
-        leftIsland.classList.add("dragging");
-      };
-
-      const moveDrag = (clientY) => {
-        if (!draggingSheet) return;
-        const { peekH, fullH } = getSnapHeights();
-        const dy = dragStartY - clientY; // dragging UP increases height
-        const nextH = Math.max(peekH, Math.min(fullH, dragStartH + dy));
-        leftIsland.style.setProperty("--sheet-h", `${Math.round(nextH)}px`);
-
-        const now = performance.now();
-        const dt = Math.max(1, now - dragLastTime);
-        dragVelocity = (dragLastY - clientY) / dt; // positive = flicking UP
-        dragLastY = clientY;
-        dragLastTime = now;
-      };
-
-      const endDrag = () => {
-        if (!draggingSheet) return;
-        draggingSheet = false;
-        leftIsland.classList.remove("dragging");
-
-        const curH = leftIsland.getBoundingClientRect().height;
-        const { peekH, midH, fullH } = getSnapHeights();
-
-        // Fast flick up/down takes priority
-        if (dragVelocity > 0.45) {
-          applySheetSnap(sheetSnap === "peek" ? "mid" : "full");
-          return;
-        }
-        if (dragVelocity < -0.45) {
-          applySheetSnap(sheetSnap === "full" ? "mid" : "peek");
-          return;
-        }
-
-        // Otherwise snap to nearest detent (peek / mid / full)
-        const dPeek = Math.abs(curH - peekH);
-        const dMid = Math.abs(curH - midH);
-        const dFull = Math.abs(curH - fullH);
-        if (dPeek <= dMid && dPeek <= dFull) applySheetSnap("peek");
-        else if (dFull <= dMid && dFull <= dPeek) applySheetSnap("full");
-        else applySheetSnap("mid");
-      };
-
-      const dragZones = [collapseBtn, ...leftIsland.querySelectorAll(".panel-head")];
-      dragZones.forEach((zone) => {
-        zone.addEventListener("touchstart", (e) => {
-          if (e.target.closest("button") && e.target !== collapseBtn) return;
-          if (e.touches.length === 1) startDrag(e.touches[0].clientY);
-        }, { passive: true });
-
-        zone.addEventListener("touchmove", (e) => {
-          if (!draggingSheet) return;
-          e.preventDefault();
-          moveDrag(e.touches[0].clientY);
-        }, { passive: false });
-
-        zone.addEventListener("touchend", endDrag);
-        zone.addEventListener("touchcancel", endDrag);
-      });
-
-      // Also allow dragging down when list is scrolled to the very top
-      [document.getElementById("destCardList"), document.getElementById("loopItineraryContainer")].forEach((listEl) => {
-        if (!listEl) return;
-        let listStartY = 0;
-        listEl.addEventListener("touchstart", (e) => {
-          if (window.innerWidth <= 768 && e.touches.length === 1) {
-            listStartY = e.touches[0].clientY;
-          }
-        }, { passive: true });
-        listEl.addEventListener("touchmove", (e) => {
-          if (window.innerWidth > 768 || e.touches.length !== 1) return;
-          const curY = e.touches[0].clientY;
-          // Pulling down at top of list -> hand off to sheet drag
-          if (!draggingSheet && listEl.scrollTop <= 0 && curY - listStartY > 10) {
-            startDrag(curY);
-          }
-          if (draggingSheet) {
-            e.preventDefault();
-            moveDrag(curY);
-          }
-        }, { passive: false });
-        listEl.addEventListener("touchend", endDrag);
-      });
-    }
-
-    // Origin popover toggle
-    const originBtn = document.getElementById("originPickerBtn");
-    const originPop = document.getElementById("originPopover");
-    const originSearch = document.getElementById("originSearchInput");
-
-    originBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      originPop.classList.toggle("hidden");
-      if (!originPop.classList.contains("hidden")) {
-        originSearch.value = "";
-        renderOriginPopover("");
-        originSearch.focus();
-      }
-    });
-
-    originSearch.addEventListener("input", (e) => renderOriginPopover(e.target.value));
-    document.addEventListener("click", (e) => {
-      if (!originPop.contains(e.target) && !originBtn.contains(e.target)) {
-        originPop.classList.add("hidden");
-      }
-    });
-
-    // 5 Mode Tabs
-    document.querySelectorAll(".mode-tab").forEach((tab) => {
-      tab.addEventListener("click", async () => {
-        const nextMode = tab.dataset.mode;
-        state.mode = nextMode;
-        document.querySelectorAll(".mode-tab").forEach((t) => {
-          const active = t.dataset.mode === nextMode;
-          t.classList.toggle("active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
+        state.loops = window.LoopPlanner.planLoops({
+          origin: originCity, stops: loopStops, direction: loopDir, mustVisit, seed: loopSeed,
+          graph, coords: cityCoords, limit: 5
         });
-
-        closeDrawer();
-        const isLoop = nextMode === "loop";
-        document.getElementById("directView").classList.toggle("hidden", isLoop);
-        document.getElementById("loopView").classList.toggle("hidden", !isLoop);
-
-        // Late-night toggle only relevant in overnight / weekend
-        document.getElementById("lateNightToggleWrap").style.opacity =
-          nextMode === "overnight" || nextMode === "weekend" ? "1" : "0.45";
-
-        if (isLoop) {
-          await runLoopPlanning();
-        } else {
-          if (!state.currentCityData || state.currentCityData.source_city !== state.originCity) {
-            state.currentCityData = await ensureCityData(state.originCity);
-          }
-          applyFiltersAndRender();
+        if (!state.loops.length) {
+          view.innerHTML = empty("没有找到可行的环线", "试试调整天数、出行方向或必去城市。",
+            mustVisit ? "unpin" : "origin", mustVisit ? "清除必去城市" : "切换出发地");
         }
-      });
-    });
-
-    // Collapsible filter drawer toggle
-    const toggleFilterBtn = document.getElementById("toggleFilterBtn");
-    const filterDrawer = document.getElementById("filterDrawer");
-    toggleFilterBtn.addEventListener("click", () => {
-      const open = filterDrawer.classList.toggle("hidden") === false;
-      toggleFilterBtn.classList.toggle("active", open);
-      toggleFilterBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-
-    // Direct filters
-    document.getElementById("destSearchInput").addEventListener("input", (e) => {
-      state.searchQuery = e.target.value;
-      applyFiltersAndRender();
-    });
-
-    document.getElementById("sortSelect").addEventListener("change", (e) => {
-      state.sortBy = e.target.value;
-      applyFiltersAndRender();
-    });
-
-    document.querySelectorAll("#trainTypeGroup .seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.trainType = btn.dataset.type;
-        document.querySelectorAll("#trainTypeGroup .seg-btn").forEach((b) =>
-          b.classList.toggle("active", b === btn)
-        );
-        applyFiltersAndRender();
-      });
-    });
-
-    const budgetSlider = document.getElementById("budgetSlider");
-    const budgetLabel = document.getElementById("budgetValueLabel");
-    budgetSlider.addEventListener("input", (e) => {
-      state.maxBudget = Number(e.target.value);
-      budgetLabel.textContent = state.maxBudget >= 850 ? "不限" : `≤ ¥${state.maxBudget}`;
-      applyFiltersAndRender();
-    });
-
-    document.getElementById("includeLateNight").addEventListener("change", (e) => {
-      state.includeLateNight = e.target.checked;
-      applyFiltersAndRender();
-    });
-
-    document.getElementById("filterShort").addEventListener("change", (e) => {
-      state.filterShort = e.target.checked;
-      applyFiltersAndRender();
-    });
-
-    // Random destination button
-    document.getElementById("randomDestBtn").addEventListener("click", () => {
-      if (!state.filteredDestinations.length) return;
-      const pick = state.filteredDestinations[Math.floor(Math.random() * state.filteredDestinations.length)];
-      openDestDrawer(pick);
-      const card = document.querySelector(`.dest-card[data-city="${pick.to_city}"]`);
-      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-
-    // Loop controls
-    document.querySelectorAll("#loopDaysGroup .seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.loopStops = Number(btn.dataset.stops);
-        document.querySelectorAll("#loopDaysGroup .seg-btn").forEach((b) =>
-          b.classList.toggle("active", b === btn)
-        );
-        runLoopPlanning();
-      });
-    });
-
-    document.querySelectorAll("#loopDirGroup .seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.loopDir = btn.dataset.dir;
-        document.querySelectorAll("#loopDirGroup .seg-btn").forEach((b) =>
-          b.classList.toggle("active", b === btn)
-        );
-        runLoopPlanning();
-      });
-    });
-
-    const mustInput = document.getElementById("mustVisitInput");
-    const clearMust = document.getElementById("clearMustVisitBtn");
-    mustInput.addEventListener("input", (e) => {
-      state.loopMustVisit = e.target.value.trim();
-      clearMust.classList.toggle("hidden", !state.loopMustVisit);
-    });
-    mustInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runLoopPlanning();
-    });
-    clearMust.addEventListener("click", () => {
-      mustInput.value = "";
-      state.loopMustVisit = "";
-      clearMust.classList.add("hidden");
-      runLoopPlanning();
-    });
-
-    document.getElementById("planLoopBtn").addEventListener("click", () => runLoopPlanning());
-    document.getElementById("shuffleLoopBtn").addEventListener("click", () => {
-      state.loopSeed += 7;
-      runLoopPlanning();
-    });
-
-    // Map controls
-    document.getElementById("mapZoomIn").addEventListener("click", () => mapInstance.zoomBy(1.25));
-    document.getElementById("mapZoomOut").addEventListener("click", () => mapInstance.zoomBy(0.8));
-    document.getElementById("mapResetView").addEventListener("click", () => mapInstance.resetView());
-
-    // Drawer close, set-as-origin & outbound/return tab switch (event delegation)
-    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
-    document.getElementById("drawerSetOriginBtn").addEventListener("click", () => {
-      if (state.selectedDest && state.selectedDest.to_city) {
-        switchOriginCity(state.selectedDest.to_city);
       }
-    });
-    const dirTabs = document.getElementById("drawerDirTabs");
-    if (dirTabs) {
-      dirTabs.addEventListener("click", (e) => {
-        const btn = e.target.closest(".drawer-dir-btn");
-        if (!btn) return;
-        e.stopPropagation();
-        state.drawerDir = btn.dataset.dir;
-        renderDrawerContent();
-      });
+      if (!state.loops.length) {
+        map.setLoopData(originCity, null);
+        return;
+      }
+      $("loopCandidateTabs").innerHTML = state.loops.map((lp, i) =>
+        `<button class="loop-tab-btn" data-index="${i}" title="预计 ¥${lp.totalPrice}">方案 ${i + 1}</button>`).join("");
+      $("shareBtn").disabled = false;
+      renderLoop();
+    } catch (err) {
+      if (id !== loadId) return;
+      console.error(err);
+      view.innerHTML = empty("暂时无法规划环线", "请检查网络后重试。", "retry", "重新加载");
+      map.setLoopData(state.originCity, null);
     }
+  }
 
-    // Postcard modal
-    document.getElementById("closePostcardModalBtn").addEventListener("click", () => {
-      document.getElementById("postcardModal").classList.add("hidden");
-    });
-    document.getElementById("postcardModal").addEventListener("click", (e) => {
-      if (e.target.id === "postcardModal") {
-        document.getElementById("postcardModal").classList.add("hidden");
-      }
-    });
-    document.getElementById("downloadPostcardBtn").addEventListener("click", () => {
-      const canvas = document.getElementById("postcardCanvas");
-      const a = document.createElement("a");
-      a.download = `追火车_${state.originCity}卧铺环线_${state.travelDate}.png`;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
+  function renderLoop() {
+    const loop = state.loops[state.loopIndex];
+    if (!loop) return;
+    active(".loop-tab-btn", $("loopCandidateTabs").children[state.loopIndex]);
+    map.setLoopData(state.originCity, loop);
+    const dateAt = i => addDays(state.travelDate, i).slice(5).replace("-", "/");
+    const start = state.originCity;
+    const endDay = loop.legs.length;
+    const home = (i, note) => `<div class="tl-node">
+      <span class="tl-dot origin" aria-hidden="true"></span><strong class="tl-city">${start}</strong>
+      <span class="tl-date">${dateAt(i)} ${note}</span></div>`;
+    const timeline = loop.legs.map(({from, to, edge: e}, i) => {
+      const url = ticketURL(from, to, addDays(state.travelDate, i));
+      const pinned = state.mustVisit === to;
+      const arrival = i === endDay - 1 ? home(endDay, "早回到起点") : `
+        <div class="tl-node"><span class="tl-dot">${i + 1}</span>
+          <strong class="tl-city">${to}</strong><span class="tl-date">${dateAt(i + 1)} 游玩</span>
+          <button class="pin-must-btn ${pinned ? "pinned" : ""}" data-pin="${to}" aria-pressed="${pinned}">
+            ${icon("pin")}${pinned ? "已设必去" : "设为必去"}</button>
+        </div>`;
+      return `<div class="tl-leg" data-leg="${i}"><div class="tl-leg-inner">
+        <div class="tl-leg-main">${e.c} <span>${e.dep} – ${e.arr}</span><b>${e.real ? "" : "约 "}¥${e.p}</b></div>
+        <div class="tl-leg-sub"><span>${e.fs || from} → ${e.ts || to} · ${e.cat === "D" ? "动卧" : "硬卧"} · ${fmtDur(e.dur)}</span>
+          <a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="查第${i + 1}程车票">${url === ticketForm ? "手动选站" : "查票"} ${icon("launch")}</a>
+        </div></div></div>${arrival}`;
+    }).join("");
+    $("loopItineraryContainer").scrollTop = 0;
+    $("loopItineraryContainer").innerHTML = `
+      <div class="loop-summary">
+        <div><div class="card-price"><i>¥</i>${loop.totalPrice}<small>预计总票价</small></div>
+        <p>${loop.cities.length} 城 · ${loop.legs.length} 程卧铺</p></div>
+        <a class="btn soft-btn" href="${ticketURL(start, loop.legs[0].to, state.travelDate)}" target="_blank" rel="noopener noreferrer">查首程票</a>
+        <button class="btn solid-btn" id="exportPostcardBtn" data-action="share">${icon("share")}明信片</button>
+      </div>
+      <div class="loop-timeline">${home(0, "晚出发")}${timeline}</div>
+      <p class="data-note">部分为估算票价，实际车次与票价以 12306 为准</p>`;
+    all(".tl-leg").forEach(leg => {
+      leg.addEventListener("mouseenter", () => map.setHoveredLeg(Number(leg.dataset.leg)));
+      leg.addEventListener("mouseleave", () => map.setHoveredLeg(-1));
     });
   }
 
-  // Boot
-  window.addEventListener("DOMContentLoaded", () => {
-    mapInstance = new window.WatercolorMap(
-      document.getElementById("watercolorMapCanvas"),
-      document.getElementById("mapTooltip"),
-      {
-        onHoverCity(city) {
-          document.querySelectorAll(".dest-card.highlighted").forEach((el) =>
-            el.classList.remove("highlighted")
-          );
-          if (city) {
-            const card = document.querySelector(`.dest-card[data-city="${city}"]`);
-            if (card) card.classList.add("highlighted");
-          }
-        },
-        onDoubleClickCity(hit) {
-          if (!hit || !hit.city || hit.city === state.originCity) return;
-          // 双击地图上任意城市：直接设为新的出发地
-          switchOriginCity(hit.city);
-        },
-        onSelectCity(hit) {
-          if (!hit || hit.isOrigin) return;
-          if (hit.dest) {
-            openDestDrawer(hit.dest);
-            const card = document.querySelector(`.dest-card[data-city="${hit.city}"]`);
-            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-          }
-          // In Loop mode, clicking any city pins it as must-visit and replans
-          if (state.mode === "loop") {
-            state.loopMustVisit = hit.city;
-            const mustInput = document.getElementById("mustVisitInput");
-            if (mustInput) mustInput.value = hit.city;
-            const clr = document.getElementById("clearMustVisitBtn");
-            if (clr) clr.classList.remove("hidden");
-            runLoopPlanning();
-            return;
-          }
-          // In Direct mode, clicking any background city selects it:
-          // check if it has direct trains hidden by current filters, otherwise open clean selected drawer
-          const rawDest = state.currentCityData?.destinations?.find((d) => d.to_city === hit.city);
-          if (rawDest) {
-            const trains = rawDest.trains.slice().sort((a, b) => a.duration_min - b.duration_min);
-            openDestDrawer({
-              ...rawDest,
-              filteredTrains: trains,
-              bestTrain: trains[0],
-              bestPrice: rawDest.min_sleeper_price || null,
-              effectivePrice: rawDest.min_sleeper_price || estimatePrice(trains[0]),
-              isRealPrice: !!rawDest.min_sleeper_price
-            });
-          } else {
-            openDestDrawer({
-              to_city: hit.city,
-              to_telecode: state.telecodeMap[hit.city] || "",
-              trains: [],
-              filteredTrains: [],
-              bestPrice: null,
-              effectivePrice: 0,
-              isRealPrice: false
-            });
-          }
-        }
-      }
-    );
+  function pinCity(city) {
+    $("mustVisitInput").value = state.mustVisit === city ? "" : city;
+    state.loopSeed++;
+    planLoop();
+  }
 
-    bindUI();
-    loadCoreAssets();
+  // Favorites contain only route identifiers, never a cached fare or date.
+  const savedKey = "zhuihuoche.routes.v1";
+  function restoreSaved() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(savedKey) || "[]");
+      state.pendingSaved = !state.extraPoints && saved.some(item => !state.telecodes.has(item.to));
+      state.saved = saved.filter(item => state.telecodes.has(item.from) &&
+        (state.telecodes.has(item.to) || owns(state.extraPoints || {}, item.to)) &&
+        owns(modes, item.mode) && item.mode !== "loop");
+    } catch { state.saved = []; }
+    syncHearts();
+  }
+
+  function syncHearts() {
+    $("savedDot").hidden = !state.saved.length;
+    const saved = new Set(state.saved.filter(item => item.from === state.originCity).map(item => item.to));
+    function mark(btn, city) {
+      const yes = saved.has(city);
+      btn.setAttribute("aria-pressed", String(yes));
+      btn.setAttribute("aria-label", `${yes ? "取消收藏" : "收藏"}${state.originCity}到${city}`);
+      btn.title = yes ? "取消收藏" : "收藏路线";
+    }
+    all("[data-save]").forEach(btn => mark(btn, btn.dataset.save));
+    if (state.selected) {
+      $("drawerFavoriteBtn").hidden = !state.selected.trains.length;
+      mark($("drawerFavoriteBtn"), state.selected.to_city);
+    }
+  }
+
+  function toggleSave(to, from = state.originCity) {
+    const index = state.saved.findIndex(d => d.from === from && d.to === to);
+    if (index >= 0) state.saved.splice(index, 1);
+    else state.saved.unshift({ from, to, mode: state.mode, late: state.includeLateNight });
+    try {
+      localStorage.setItem(savedKey, JSON.stringify(state.saved));
+      if (!$("savedDialog").open) toast(index >= 0 ? "已取消收藏" : "已加入我的收藏");
+    } catch { toast("当前浏览器仅能在本次访问中保留收藏"); }
+    syncHearts();
+    if ($("savedDialog").open) renderSaved();
+  }
+
+  function renderSaved() {
+    $("savedList").innerHTML = state.saved.length ? state.saved.map(({from, to, mode}, i) => `
+      <div class="saved-row" data-index="${i}">
+        <button class="saved-main">
+          <span><strong>${from} → ${to}</strong><small>${modes[mode][1]} · 查看车次</small></span>
+        </button>
+        <button class="round-btn heart-btn" aria-label="取消收藏${from}到${to}" aria-pressed="true">${icon("heart")}</button>
+      </div>`).join("") : empty("还没有收藏的路线", "在目的地旁点亮爱心，下一次就能在这里找到它。");
+  }
+
+  async function openSaved(item) {
+    $("savedDialog").close();
+    resetFilters(true);
+    setMode(item.mode, false);
+    state.includeLateNight = $("includeLateNight").checked = !!item.late;
+    await setOrigin(item.from);
+    if (state.originCity !== item.from || state.mode !== item.mode) return;
+    selectMapCity({city: item.to, dest: state.destinations.find(d => d.to_city === item.to)});
+  }
+
+  function renderOrigins(filter = "") {
+    const q = filter.trim().toUpperCase();
+    $("hotOrigins").hidden = !!q;
+    const cities = state.cityIndex.filter(item => !q || item.city.includes(q) || item.telecode?.includes(q));
+    $("originCountBadge").textContent = `${cities.length} 城`;
+    $("originCityList").scrollTop = 0;
+    $("originCityList").innerHTML = cities.length ? cities.map(item => `
+      <button class="origin-item" data-city="${item.city}">
+        <span><strong>${item.city}</strong><small>${item.telecode}</small></span>
+        <span class="origin-item-meta">直达 ${item.destination_count} · 夜车 ${item.overnight_destination_count}</span>
+      </button>`).join("") : empty("没有找到出发城市", "试试城市名或车站电报码。");
+  }
+
+  function openOrigins() {
+    $("originSearchInput").value = "";
+    all(".hot-chip").forEach(el => el.classList.toggle("active", el.dataset.city === state.originCity));
+    renderOrigins();
+    $("originPickerBtn").setAttribute("aria-expanded", "true");
+    $("originPopover").showModal();
+  }
+
+  let posterVersion = 0;
+  async function share(ticket = false, trainIndex = 0) {
+    const loop = state.mode === "loop" ? state.loops[state.loopIndex] : null;
+    const trip = ticket ? currentTrip() : null;
+    if (!(trip?.trains.length || loop || state.destinations.length)) return;
+    const version = ++posterVersion;
+    const modal = $("postcardModal");
+    const preview = $("posterPreview");
+    const save = $("downloadPostcardBtn");
+    const status = $("posterStatus");
+    const title = trip ? "卧铺行程单" : loop ? "环线明信片" : "我的旅行地图";
+    $("posterTitle").textContent = title;
+    status.hidden = false;
+    status.textContent = "正在绘制…";
+    save.disabled = true;
+    preview.hidden = true;
+    if (!modal.open) {
+      $("posterTrainPicker").hidden = !trip || trip.trains.length < 2;
+      $("posterTrain").textContent = "";
+      trip?.trains.forEach((t, i) => $("posterTrain").add(new Option(codeOf(t), String(i))));
+      modal.showModal();
+    }
+    try {
+      const canvas = $("postcardCanvas");
+      const train = trip?.trains[trainIndex];
+      await window.PostcardExport.render(canvas, {
+        loop, trip, train, map, origin: state.originCity, date: trip?.date || state.travelDate,
+        headline: modes[state.mode][0], sort: state.sortBy,
+        list: state.destinations, codeOf, realPrice, priceOf, shortDate, addDays, fmtDur
+      });
+      if (version !== posterVersion || !modal.open) return;
+      preview.src = canvas.toDataURL("image/png");
+      preview.alt = trip ? `${trip.from}至${trip.to}_${codeOf(train)}卧铺行程单` : `${state.originCity}出发 · ${title}`;
+      save.dataset.file = `追火车_${preview.alt}_${trip?.date || state.travelDate}.png`;
+      preview.hidden = false;
+      status.hidden = true;
+      save.disabled = false;
+    } catch (error) {
+      console.error(error);
+      status.textContent = "这次未能生成海报，请关闭后重试。";
+    }
+  }
+
+  function syncPanelInert() {
+    const hidden = mobile.matches ? false : main.classList.contains("is-collapsed");
+    const obscured = !!state.selected && matchMedia("(max-width: 1080px)").matches;
+    $("leftIsland").inert = obscured;
+    $("leftIsland").querySelector(".island-inner").inert = hidden;
+    const expanded = mobile.matches ? main.dataset.snap !== "peek" : !hidden;
+    $("collapseIslandBtn").setAttribute("aria-expanded", String(expanded));
+    const label = mobile.matches && main.dataset.snap === "mid" ? "展开完整列表" : expanded ? "收起列表" : "展开列表";
+    $("collapseIslandBtn").setAttribute("aria-label", label);
+    $("collapseIslandBtn").title = label;
+  }
+
+  function snapTo(snap) {
+    main.dataset.snap = snap;
+    main.style.removeProperty("--sheet-h");
+    main.classList.remove("dragging");
+    syncPanelInert();
+    map?.resetView();
+  }
+
+  function togglePanel() {
+    if (mobile.matches) {
+      snapTo(main.dataset.snap === "mid" ? "full" : main.dataset.snap === "full" ? "peek" : "mid");
+    } else {
+      main.classList.toggle("is-collapsed");
+      syncPanelInert();
+      map.resetView();
+    }
+  }
+
+  function bindSheet() {
+    let drag = null;
+    const panel = $("leftIsland");
+    const handle = $("collapseIslandBtn");
+    const heights = () => {
+      const previous = main.dataset.snap;
+      const values = {};
+      main.classList.add("dragging");
+      for (const position of ["peek", "mid", "full"]) {
+        main.dataset.snap = position;
+        values[position] = panel.offsetHeight;
+      }
+      main.dataset.snap = previous;
+      return values;
+    };
+    for (const el of [handle, $("journeyCover")]) {
+      el.addEventListener("pointerdown", e => {
+        if (!mobile.matches || !e.isPrimary || e.button !== 0) return;
+        drag = { y: e.clientY, h: panel.offsetHeight, at: performance.now(), pointerId: e.pointerId };
+        // Let date and city controls receive a tap. Capture only once a drag starts.
+        if (!e.target.closest(".trip-input")) el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", e => {
+        if (drag?.pointerId !== e.pointerId) return;
+        const dy = drag.y - e.clientY;
+        if (!drag.targets) {
+          if (Math.abs(dy) <= 6) return;
+          el.setPointerCapture(e.pointerId);
+          drag.targets = heights();
+        }
+        const height = Math.max(drag.targets.peek, Math.min(drag.h + dy, drag.targets.full));
+        main.style.setProperty("--sheet-h", height + "px");
+      });
+      function stop(e) {
+        if (drag?.pointerId !== e.pointerId) return;
+        const { targets, y, at } = drag;
+        drag = null;
+        if (!targets) return;
+        if (e.type !== "pointerup") return snapTo(main.dataset.snap);
+        const delta = y - e.clientY;
+        const velocity = delta / Math.max(performance.now() - at, 1);
+        const height = panel.offsetHeight;
+        let projected = height + Math.max(-180, Math.min(180, velocity * 160));
+        if (main.dataset.snap === "peek" && height < targets.mid) projected = Math.min(projected, targets.mid);
+        if (main.dataset.snap === "full" && height > targets.mid) projected = Math.max(projected, targets.mid);
+        const nearest = Object.keys(targets).sort((a,b) => Math.abs(projected - targets[a]) - Math.abs(projected - targets[b]))[0];
+        snapTo(nearest);
+        const suppress = click => { click.preventDefault(); click.stopPropagation(); };
+        el.addEventListener("click", suppress, { once: true, capture: true });
+        setTimeout(() => el.removeEventListener("click", suppress, true), 0);
+      }
+      el.addEventListener("pointerup", stop);
+      el.addEventListener("pointercancel", stop);
+    }
+    handle.addEventListener("click", togglePanel);
+    // Pulling down past the first result reveals more of the map.
+    for (const el of [$("destCardList"), $("loopItineraryContainer")]) {
+      let start = null;
+      el.addEventListener("touchstart", e => {
+        start = mobile.matches && el.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+      }, { passive: true });
+      el.addEventListener("touchend", e => {
+        if (start !== null && el.scrollTop <= 0 && e.changedTouches[0].clientY - start > 70) {
+          snapTo(main.dataset.snap === "full" ? "mid" : "peek");
+        }
+        start = null;
+      }, { passive: true });
+    }
+    window.addEventListener("resize", syncPanelInert);
+    const layoutChanged = () => {
+      main.classList.remove("is-collapsed");
+      snapTo("mid");
+    };
+    if (mobile.addEventListener) mobile.addEventListener("change", layoutChanged);
+    else if (mobile.addListener) mobile.addListener(layoutChanged);
+    syncPanelInert();
+  }
+
+  let mapClickTimer;
+  function selectMapCity(hit, pointerType) {
+    if (!hit || hit.city === state.originCity) return;
+    if (state.mode === "loop") {
+      pinCity(hit.city);
+      if (mobile.matches && main.dataset.snap === "peek") snapTo("mid");
+      return;
+    }
+    if (!state.cityData) return;
+    // Keep a second mouse click on the map if the drawer opens over this city.
+    if (pointerType === "mouse" && !state.selected) {
+      main.classList.add("map-selecting");
+      clearTimeout(mapClickTimer);
+      mapClickTimer = setTimeout(() => main.classList.remove("map-selecting"), 320);
+    }
+    if (hit.dest) return openDrawer(hit.dest, true);
+    const raw = state.cityData.destinations.find(d => d.to_city === hit.city);
+    const d = raw ? destination(raw, matchingTrains(raw.trains, true)) :
+      { to_city: hit.city, trains: [], filteredTrains: [] };
+    openDrawer({ ...d, unfiltered: true });
+  }
+
+  function actions(event) {
+    const btn = event.target.closest("button");
+    if (!btn) return;
+    if (btn.hasAttribute("data-close")) btn.closest("dialog").close();
+    if (btn.dataset.pin) pinCity(btn.dataset.pin);
+    switch (btn.dataset.action) {
+      case "clear": resetFilters(true); filterAndRender(); break;
+      case "all": setMode("all"); break;
+      case "short":
+        $("filterShort").checked = state.filterShort = false;
+        if (state.mode !== "all") setMode("all");
+        else filterAndRender();
+        break;
+      case "retry": state.cityIndex.length ? loadSelection() : loadCoreAssets(); break;
+      case "retry-return": loadReturn(); break;
+      case "expand-trains": {
+        const data = state.returnData;
+        state.returnData = destination(data, matchingTrains(data.trains, true));
+        $("returnCountTag").textContent = `(${data.trains.length})`;
+        renderDrawer();
+        break;
+      }
+      case "unpin": pinCity(""); break;
+      case "origin": openOrigins(); break;
+      case "share": share(); break;
+    }
+  }
+
+  function bindUI() {
+    bindSheet();
+    setDate(state.travelDate);
+    $("originPickerBtn").disabled = true;
+    $("travelDateInput").onchange = e => setDate(e.target.value || state.travelDate);
+    $("drawerDateInput").onchange = e => {
+      if (state.direction === "return") {
+        state.returnDate = e.target.value || state.returnDate;
+        renderDrawer();
+      } else setDate(e.target.value || state.travelDate);
+    };
+    $("themeToggleBtn").onclick = () => {
+      const night = state.theme === "day";
+      state.theme = night ? "night" : "day";
+      document.documentElement.dataset.theme = state.theme;
+      document.querySelector('meta[name="theme-color"]').content = night ? "#14272e" : "#fffdf6";
+      $("themeIcon").setAttribute("href", night ? "#i-sun" : "#i-moon");
+      const btn = $("themeToggleBtn");
+      btn.title = night ? "切换日间模式" : "切换夜间模式";
+      btn.setAttribute("aria-label", btn.title);
+      map.setTheme(state.theme);
+    };
+    all(".mode-tab").forEach(btn => btn.onclick = () => {
+      if (state.mode !== btn.dataset.mode) setMode(btn.dataset.mode);
+      else if (mobile.matches && main.dataset.snap === "peek") snapTo("mid");
+    });
+
+    $("originPickerBtn").onclick = openOrigins;
+    $("originSearchInput").oninput = e => renderOrigins(e.target.value);
+    $("originSearchInput").onkeydown = e => {
+      if (e.key === "Enter" && !e.isComposing) $("originCityList").querySelector("button")?.click();
+    };
+    $("originPopover").onclick = e => {
+      const city = e.target.closest("button")?.dataset.city;
+      if (city) setOrigin(city);
+    };
+    $("originPopover").onclose = () => $("originPickerBtn").setAttribute("aria-expanded", "false");
+    $("destSearchInput").oninput = e => { state.searchQuery = e.target.value; filterAndRender(); };
+    $("destSearchInput").onsearch = () => $("destSearchInput").blur();
+    $("infoBtn").onclick = () => showInfo($("storySubline").classList.contains("hidden"));
+    $("toggleFilterBtn").onclick = () => {
+      if (!$("filterDrawer").classList.contains("hidden")) { hideFilters(); return; }
+      if (mobile.matches && $("directView").clientHeight < 350) snapTo("full");
+      $("filterDrawer").classList.remove("hidden");
+      $("toggleFilterBtn").classList.add("active");
+      $("toggleFilterBtn").setAttribute("aria-expanded", "true");
+    };
+    $("resetFilterBtn").onclick = () => { resetFilters(); filterAndRender(); };
+    $("doneFilterBtn").onclick = hideFilters;
+    $("budgetSlider").oninput = e => {
+      state.maxBudget = Number(e.target.value);
+      $("budgetValueLabel").textContent = state.maxBudget >= 850 ? "不限" : `≤ ¥${state.maxBudget}`;
+      filterAndRender();
+    };
+    for (const id of ["includeLateNight", "filterShort"]) {
+      $(id).onchange = e => { state[id] = e.target.checked; filterAndRender(); };
+    }
+    function bindGroup(group, key, prop, update) {
+      const selector = "#" + group + " button";
+      all(selector).forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.classList.contains("active")));
+        btn.onclick = () => {
+          active(selector, btn);
+          state[prop] = key === "stops" ? Number(btn.dataset[key]) : btn.dataset[key];
+          update();
+        };
+      });
+    }
+    bindGroup("sortSelect", "sort", "sortBy", filterAndRender);
+    bindGroup("trainTypeGroup", "type", "trainType", filterAndRender);
+    bindGroup("loopDaysGroup", "stops", "loopStops", planLoop);
+    bindGroup("loopDirGroup", "dir", "loopDir", planLoop);
+    $("randomDestBtn").onclick = () => {
+      const list = state.destinations.filter(d => d !== state.selected);
+      openDrawer(list[Math.floor(Math.random() * list.length)] || state.destinations[0], true);
+    };
+    const list = $("destCardList");
+    list.onclick = e => {
+      const card = e.target.closest(".dest-card");
+      if (!card) return;
+      if (e.target.closest("[data-save]")) toggleSave(card.dataset.city);
+      else openDrawer(state.destinations[Number(card.dataset.index)]);
+    };
+    list.onpointerover = e => {
+      if (e.pointerType === "mouse") map.setHoveredCity(e.target.closest(".dest-card")?.dataset.city || null);
+    };
+    list.onpointerleave = () => map.setHoveredCity(null);
+    $("savedBtn").onclick = () => { renderSaved(); $("savedDialog").showModal(); };
+    $("savedList").onclick = e => {
+      const row = e.target.closest(".saved-row");
+      if (!row) return;
+      const item = state.saved[Number(row.dataset.index)];
+      if (e.target.closest(".heart-btn")) toggleSave(item.to, item.from);
+      else openSaved(item);
+    };
+    $("drawerFavoriteBtn").onclick = () => toggleSave(state.selected.to_city);
+    $("closeDrawerBtn").onclick = $("drawerShade").onclick = closeDrawer;
+    $("drawerSetOriginBtn").onclick = () => setOrigin(state.selected.to_city);
+    $("drawerDirTabs").onclick = e => {
+      const btn = e.target.closest("button");
+      if (btn) { state.direction = btn.dataset.dir; renderDrawer(); }
+    };
+
+    $("planLoopBtn").onclick = () => planLoop();
+    $("shuffleLoopBtn").onclick = () => { state.loopSeed += 7; planLoop(); };
+    $("mustVisitInput").onkeydown = e => {
+      if (e.key === "Enter" && !e.isComposing) { e.target.blur(); planLoop(); }
+    };
+    $("mustVisitInput").oninput = e => {
+      if (!e.target.value && state.mustVisit) planLoop();
+    };
+    $("loopCandidateTabs").onclick = e => {
+      const btn = e.target.closest("button");
+      if (btn) { state.loopIndex = Number(btn.dataset.index); renderLoop(); }
+    };
+    $("mapZoomIn").onclick = () => map.zoomBy(1.28);
+    $("mapZoomOut").onclick = () => map.zoomBy(1 / 1.28);
+    $("mapResetView").onclick = () => map.resetView();
+    $("shareBtn").onclick = () => share(!!state.selected && !!currentTrip().trains.length);
+    $("shareTicketBtn").onclick = () => share(true);
+    $("posterTrain").onchange = e => share(true, Number(e.target.value));
+    $("downloadPostcardBtn").onclick = e => {
+      const a = document.createElement("a");
+      a.download = e.currentTarget.dataset.file;
+      a.href = $("posterPreview").src;
+      a.click();
+    };
+    document.addEventListener("click", actions);
+    document.addEventListener("pointerdown", e => {
+      if (!e.target.closest("#filterDrawer, #toggleFilterBtn")) hideFilters();
+      if (!e.target.closest("#storySubline, #infoBtn")) showInfo(false);
+    });
+    all("dialog").forEach(el => el.addEventListener("click", e => {
+      if (e.target !== el) return;
+      const rect = el.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) el.close();
+    }));
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      if (!$("filterDrawer").classList.contains("hidden")) hideFilters();
+      else if (state.selected) closeDrawer();
+      else if (!$("storySubline").classList.contains("hidden")) showInfo(false);
+      else if (mobile.matches && main.dataset.snap === "full") snapTo("mid");
+    });
+  }
+
+  map = new window.WatercolorMap($("watercolorMapCanvas"), $("mapTooltip"), {
+    onHoverCity(city) {
+      all(".dest-card.highlighted").forEach(el => el.classList.remove("highlighted"));
+      if (city) document.querySelector(`.dest-card[data-city="${CSS.escape(city)}"]`)?.classList.add("highlighted");
+    },
+    onDoubleClickCity(hit) {
+      if (hit?.city && hit.city !== state.originCity) setOrigin(hit.city);
+    },
+    onBlank: closeDrawer,
+    onSelectCity: selectMapCity
   });
+  bindUI();
+  const initialMode = new URLSearchParams(location.search).get("mode");
+  if (owns(modes, initialMode)) {
+    setMode(initialMode, false);
+    if (mobile.matches && main.dataset.snap === "full") snapTo("peek");
+  }
+  loadCoreAssets();
 })();

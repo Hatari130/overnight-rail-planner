@@ -1,8 +1,9 @@
 /**
- * 追火车 · 《魔女宅急便》手绘水彩中国铁道地图引擎 (HTML5 Canvas)
+ * 追火车 · 可拖动、缩放的手绘旅行地图
+ * 屏幕地图与竖版海报共用投影、底图、标注避让和路线样式。
  */
 (function (global) {
-  // 一级标注：全国核心锚点大城（超全景视野，约 18 城，画面极简透气）
+  "use strict";
   const TIER1_CITIES = new Set([
     "北京", "上海", "广州", "深圳", "天津", "重庆",
     "南京", "杭州", "武汉", "成都", "西安", "郑州",
@@ -44,1167 +45,955 @@
     "林芝", "日喀则", "那曲"
   ]);
 
+
+  const SANS = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+  const DEG = Math.cos(35.5 * Math.PI / 180);
+  const full = Math.PI * 2;
+  const $ = id => document.getElementById(id);
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const overlaps = (a, b, gap = 0) =>
+    a.l < b.r + gap && a.r + gap > b.l && a.t < b.b + gap && a.b + gap > b.t;
+  const box = (p, w, h = w) => ({ l: p.x - w / 2, t: p.y - h / 2, r: p.x + w / 2, b: p.y + h / 2 });
+  const tier = city => TIER1_CITIES.has(city) ? 1 : TIER2_CITIES.has(city) ? 2 : TIER3_CITIES.has(city) ? 3 : 4;
+  const toPlane = ([lng, lat]) => ({ x: (lng - 104) * DEG, y: 35 - lat });
+  const project = (pt, cam) => ({ x: cam.x + pt.x * cam.k, y: cam.y + pt.y * cam.k });
+
+  const DAY = {
+    water: ["#dceeed", "#c2e2e4", "#b2d9dd"], wave: "#83bdc6", foam: "#f9fcf4",
+    land: ["#faf7e9", "#f9f6eb", "#f6f4e7", "#f7f4e8", "#f5f3e4"],
+    coast: "#86bdba", border: "#c9c9b5", wash: "#9db99a",
+    weekend: "#18775f", overnight: "#d58a23", epic: "#477aa9", other: "#668771",
+    origin: "#d75d38", accent: "#bc4126", label: "#fffef7", ink: "#233f35", faint: "#7e8976", tint: "#fff9e8",
+    edge: "#47543822", shadow: "#263c2933"
+  };
+  const NIGHT = {
+    water: ["#0c1b2a", "#11273a", "#112a3f"], wave: "#285168", foam: "#264961",
+    land: ["#223740", "#243d47", "#243844", "#25414b", "#253d45"],
+    coast: "#122938", border: "#4a6266", wash: "#355f5c",
+    weekend: "#7adbb6", overnight: "#f3bd67", epic: "#99c9ff", other: "#99bdae",
+    origin: "#ff986d", accent: "#ffad84", label: "#183238", ink: "#fffae5", faint: "#9eafac", tint: "#163038",
+    edge: "#e4f0cc40", shadow: "#07122466"
+  };
+  const legendNames = { weekend: "周末往返", overnight: "睡一觉到", epic: "24h+ 长线", other: "其他直达" };
+
+  const seaMarks = [
+    [123.5, 36.4], [126.2, 37.8], [124.8, 34.2], [128.3, 33.7], [123.6, 32.4],
+    [126, 30.3], [123.3, 28.9], [127.8, 26.8], [122.5, 26], [123.7, 24.2],
+    [118.7, 22.2], [114.9, 20.7], [120, 18.8], [110.7, 16.7], [117.1, 16.7]
+  ];
+
+  function circle(ctx, p, radius, fill, stroke, width = 1) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, full);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+  }
+
+  // Some embedded browsers support Canvas and Path2D but lack roundRect.
+  // Use the same path for map labels and exported cards in those browsers.
+  function roundedPath(ctx, x, y, w, h, radius) {
+    ctx.beginPath();
+    if (ctx.roundRect) return ctx.roundRect(x, y, w, h, radius);
+    const r = Math.min(radius, w / 2, h / 2);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function rect(ctx, area, r, fill, stroke) {
+    roundedPath(ctx, area.l, area.t, area.r - area.l, area.b - area.t, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) { ctx.lineWidth = 1; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+
+  // Keep the paper grain stable when the map is zoomed or panned.
+  function paperTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    const image = ctx.createImageData(192, 192);
+    let seed = 2048;
+    for (let i = 0; i < image.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const value = seed >>> 24;
+      image.data[i] = image.data[i+1] = image.data[i+2] = value;
+      image.data[i+3] = 6;
+    }
+    ctx.putImageData(image, 0, 0);
+    return canvas;
+  }
+
+  function geoPaths(geo) {
+    return (geo?.features || []).map(feature => {
+      const path = new Path2D();
+      const geom = feature.geometry;
+      const polygons = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
+      for (const rings of polygons) {
+        for (const ring of rings) {
+          ring.forEach((pair, i) => {
+            const p = toPlane(pair);
+            if (i) path.lineTo(p.x, p.y);
+            else path.moveTo(p.x, p.y);
+          });
+          path.closePath();
+        }
+      }
+      return path;
+    });
+  }
+
+  function paintLand(ctx, view, paths, grain) {
+    const { w, h, cam, pal, night } = view;
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, pal.water[0]);
+    grad.addColorStop(.6, pal.water[1]);
+    grad.addColorStop(1, pal.water[2]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = .75;
+    ctx.strokeStyle = pal.wave;
+    ctx.lineWidth = 1.2;
+    for (const a of seaMarks) {
+      const p = project(toPlane(a), cam);
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const x = p.x + (i - 1.5) * 8;
+        ctx.moveTo(x, p.y);
+        ctx.quadraticCurveTo(x + 4, p.y + 4, x + 8, p.y);
+      }
+      ctx.stroke();
+    }
+    if (night) {
+      for (let n = 1; n <= 65; n++) {
+        const p = { x: (n * 193.5 % w), y: (n * n * 72.3 % h) };
+        circle(ctx, p, n % 3 ? .9 : 1.35, "#fff2b8");
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.translate(cam.x, cam.y);
+    ctx.scale(cam.k, cam.k);
+    for (const [color, weight, opacity] of [[pal.coast, 13, .27], [pal.foam, 8, .73], [pal.coast, 2.5, .53]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = weight / cam.k;
+      ctx.globalAlpha = opacity;
+      for (const path of paths) ctx.stroke(path);
+    }
+    ctx.globalAlpha = 1;
+    paths.forEach((path, i) => {
+      ctx.fillStyle = pal.land[(i * 3 + 2) % pal.land.length];
+      ctx.fill(path);
+    });
+    ctx.lineWidth = .78 / cam.k;
+    ctx.strokeStyle = pal.border;
+    for (const path of paths) ctx.stroke(path);
+    ctx.restore();
+
+    // Translucent washes soften the transition into mountain regions.
+    ctx.save();
+    for (const [lng, lat, span] of [[104, 38, 5.6], [110, 31, 4.5], [105, 26, 6.2],
+      [117, 28, 3.8], [122, 44, 5], [99, 31, 6], [112, 41, 4], [116, 23, 4]]) {
+      const p = project(toPlane([lng, lat]), cam);
+      const wash = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, span * cam.k);
+      wash.addColorStop(0, pal.wash + "52");
+      wash.addColorStop(.68, pal.wash + "23");
+      wash.addColorStop(1, pal.wash + "00");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.fillStyle = ctx.createPattern(grain, "repeat");
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  function arcControl(a, b, curve) {
+    return { x: (a.x + b.x) / 2 - (b.y - a.y) * curve, y: (a.y + b.y) / 2 + (b.x - a.x) * curve };
+  }
+
+  // Both curves meeting at a station share the same tangent. The shorter leg
+  // limits the handle length so a nearby stop cannot make a long detour.
+  function stationHandle(prev, here, next) {
+    if (!prev || !here || !next) return { x: 0, y: 0 };
+    const incoming = Math.atan2(here.y - prev.y, here.x - prev.x);
+    const outgoing = Math.atan2(next.y - here.y, next.x - here.x);
+    const delta = outgoing - incoming;
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const heading = incoming + turn / 2;
+    const arm = Math.min(distance(prev, here), distance(here, next)) * (.31 - .1 * Math.abs(turn) / Math.PI);
+    return { x: arm * Math.cos(heading), y: arm * Math.sin(heading) };
+  }
+
+  function cubicPoint(a, c, d, b, t) {
+    const s = 1 - t;
+    return {
+      x: s*s*s*a.x + 3*s*s*t*c.x + 3*s*t*t*d.x + t*t*t*b.x,
+      y: s*s*s*a.y + 3*s*s*t*c.y + 3*s*t*t*d.y + t*t*t*b.y
+    };
+  }
+
+  function paintOrigin(ctx, view, origin) {
+    const { pal, compact } = view;
+    const r = compact ? 6 : 7.5;
+    circle(ctx, origin, r + 4, pal.origin + "32");
+    circle(ctx, origin, r, pal.origin, pal.label, 1.8);
+    circle(ctx, origin, r * .34, "#fffaf1");
+  }
+
+  function mapName(ctx, name, x, y, color, outline, width) {
+    ctx.lineJoin = "round";
+    ctx.lineWidth = width;
+    ctx.strokeStyle = outline;
+    ctx.strokeText(name, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(name, x, y);
+  }
+
+  function routeType(dest) {
+    if (dest.minDurationMin >= 1440) return "epic";
+    if (dest.has_weekend_roundtrip) return "weekend";
+    if (dest.has_overnight_ideal || dest.bestTrain?.is_overnight_ideal) return "overnight";
+    return "other";
+  }
+
+  function frameCamera(points, frame, singleScale) {
+    const { l, r, t, b } = frame;
+    if (!points.length) points = [toPlane([85, 49]), toPlane([130, 21])];
+    const xs = points.map(pt => pt.x), ys = points.map(pt => pt.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const k = Math.min((r - l) / Math.max(1, x1 - x0), (b - t) / Math.max(1, y1 - y0), singleScale);
+    return { k, x: (l + r - (x0 + x1) * k) / 2, y: (t + b - (y0 + y1) * k) / 2 };
+  }
+
+  function drawLabels(ctx, view, nodes, origin, background) {
+    const { compact, pal, bounds, focus, cam, loop, w, h, poster } = view;
+    const visible = n => n.x >= 0 && n.y >= 0 && n.x <= w && n.y <= h;
+    const placed = [...view.reserved];
+    // Hover changes ink only, never label order or hit areas.
+    const priority = n => (n.city === view.selected ? -100 : 0) + tier(n.city) * 5 + n.rank * .15;
+    const sorted = nodes.filter(visible).sort((a, b) => priority(a) - priority(b));
+    if (origin && visible(origin)) sorted.unshift(origin);
+    const dots = sorted.map(n => box(n, n.isOrigin || (loop && !n.small) ? 21 : compact ? 9 : 13));
+    const anchor = loop && sorted.length ? {
+      x: sorted.reduce((sum, n) => sum + n.x, 0) / sorted.length,
+      y: sorted.reduce((sum, n) => sum + n.y, 0) / sorted.length
+    } : origin || { x: w / 2, y: h / 2 };
+    const onRail = area => view.rail?.some(p => p.x >= area.l && p.x <= area.r && p.y >= area.t && p.y <= area.b);
+    const labelCount = compact ? clamp(Math.round((bounds.r - bounds.l) * (bounds.b - bounds.t) / 13000), 6, 16)
+      : clamp(Math.round((bounds.r - bounds.l) * (bounds.b - bounds.t) / 38200), 10, 32);
+    const budget = labelCount + Math.max(0, Math.round((cam.k - (compact ? 16 : 45)) / 4));
+    let used = 0;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const node of sorted) {
+      const target = node.city === focus;
+      if (!target && !loop && !node.isOrigin && used >= budget) continue;
+      const text = node.small ? `${node.step} ${node.city}` : node.city;
+      const size = (compact ? 12 : 14) + (node.isOrigin ? 2 : loop ? 1 : 0);
+      ctx.font = `${node.isOrigin || loop ? 700 : 600} ${size}px ${SANS}`;
+      const width = Math.ceil(ctx.measureText(text).width) + 6;
+      const height = size + 6;
+      const gap = (node.isOrigin || (loop && !node.small)) ? (compact ? 10 : 12) : compact ? 5 : 7;
+      const dx = width / 2 + gap, dy = height / 2 + gap;
+      const dirX = Math.sign(node.x - anchor.x) || 1;
+      const dirY = Math.sign(node.y - anchor.y) || -1;
+      const offsets = [
+        [dx * dirX, 0], [0, dy * dirY], [-dx * dirX, 0], [0, -dy * dirY],
+        [dx * dirX * .82, dy * dirY], [-dx * dirX * .82, dy * dirY],
+        [dx * dirX * .82, -dy * dirY], [-dx * dirX * .82, -dy * dirY]
+      ];
+      if (loop || node.isOrigin) {
+        // Dense itineraries need a few extra positions beyond the eight
+        // immediate neighbours. Prefer the nearest unobstructed one.
+        for (const extra of [10, 22, 36]) {
+          for (const sign of [-1, 1]) {
+            offsets.push([0, sign * (dy + extra)], [sign * (dx + extra), 0],
+              [-dx, sign * (dy + extra)], [dx, sign * (dy + extra)],
+              [sign * (dx + extra), dy], [sign * (dx + extra), -dy]);
+          }
+        }
+      }
+      let label = null, best = Infinity, position;
+      for (const [i, [ox, oy]] of offsets.entries()) {
+        if (i >= best) break;
+        const center = { x: node.x + ox, y: node.y + oy };
+        if ((loop || node.isOrigin) && Math.abs(oy) >= dy) {
+          center.x = clamp(center.x, bounds.l + width / 2, bounds.r - width / 2);
+        }
+        const area = box(center, width, height);
+        if (area.l < bounds.l || area.t < bounds.t || area.r > bounds.r || area.b > bounds.b) continue;
+        if (placed.some(other => overlaps(other, area, compact ? 4 : 7))) continue;
+        const clash = dots.some((dot, k) => sorted[k] !== node && overlaps(area, dot));
+        if (clash && !(node.isOrigin || node.city === view.selected || loop || node.rank < 3)) continue;
+        const cost = i + (clash ? 100 : 0) + (onRail(area) ? 10 : 0);
+        if (cost < best) {
+          best = cost;
+          label = area;
+          position = center;
+        }
+      }
+      if (!label) continue;
+      if (!node.isOrigin) used++;
+      placed.push(label);
+      node.label = label;
+      const color = node.isOrigin || target ? pal.accent : pal.ink;
+      if (loop && best >= 8) {
+        const to = { x: clamp(node.x, label.l, label.r), y: clamp(node.y, label.t, label.b) };
+        const len = distance(node, to);
+        if (len > gap + 7) {
+          const start = (gap - 1) / len;
+          ctx.beginPath();
+          ctx.moveTo(node.x + (to.x - node.x) * start, node.y + (to.y - node.y) * start);
+          ctx.lineTo(to.x, to.y);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = pal.faint;
+          ctx.stroke();
+        }
+      }
+      mapName(ctx, text, position.x, position.y + .5, color, pal.label + "ed", compact ? 3 : 3.5);
+    }
+    if (!poster || nodes.length < 10) {
+      const avoid = placed.concat(dots);
+      const step = compact ? 1.7 : 1;
+      for (const n of background) {
+        const selected = n.city === focus;
+        if (!visible(n)) continue;
+        const size = compact ? 10 : n.tier === 1 ? 13 : 12;
+        ctx.font = `${selected ? 700 : 500} ${size}px ${SANS}`;
+        const width = ctx.measureText(n.city).width;
+        const area = box({ x:n.x, y:n.y - 6 }, width + 8, size + 12);
+        if (area.l < bounds.l || area.r > bounds.r || area.t < bounds.t || area.b > bounds.b) continue;
+        if (!selected && (avoid.some(other => overlaps(other, area, 6)) || onRail(area))) continue;
+        n.label = area;
+        avoid.push(box(n, width + (cam.k * step < 50 ? 44 : 20) + (loop ? 36 : 0), size + (loop ? 54 : 32)));
+        const color = selected ? pal.origin : pal.faint;
+        circle(ctx, n, selected ? 4.5 : 2.5, color, pal.tint, 1);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = pal.tint + "ce";
+        ctx.strokeText(n.city, n.x, n.y - size / 2 - 5);
+        ctx.fillStyle = color;
+        ctx.fillText(n.city, n.x, n.y - size / 2 - 5);
+      }
+    }
+    ctx.restore();
+  }
+
   class WatercolorMap {
-    constructor(canvas, tooltipEl, callbacks = {}) {
+    constructor(canvas, tooltip, callbacks = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
-      this.tooltipEl = tooltipEl;
+      this.tooltip = tooltip;
       this.callbacks = callbacks;
-
-      this.geoData = null;
-      this.coords = {};
-      this.allCities = []; // 全国 677 城站点列表，用于三级缩放背景标注
+      this.paths = [];
+      this.locations = new Map();
+      this.stations = [];
+      this.nodes = [];
+      this.direct = [];
+      this.loop = null;
+      this.mode = "direct";
       this.theme = "day";
-      this.mode = "direct"; // "direct" | "loop"
-
-      // Direct mode data
-      this.originCity = "南京";
-      this.destinations = []; // filtered destination objects
-      this.hoveredCity = null;
-      this.selectedCity = null;
-
-      // Loop mode data
-      this.activeLoop = null;
-      this.hoveredLegIndex = -1;
-      this.trainPhase = 0;
-
-      // Viewport transform (pan + zoom) & silky camera animation state
-      this.zoom = 1.0;
-      this.panX = 0;
-      this.panY = 0;
-      this.camAnim = null; // { startTime, duration, fromZ, fromX, fromY, toZ, toX, toY }
-      this.isDragging = false;
-      this.dragMoved = false;
-      this.lastMouse = { x: 0, y: 0 };
-
-      // Starfield for night mode
-      this.stars = Array.from({ length: 75 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: Math.random() * 1.3 + 0.4,
-        a: Math.random() * 0.6 + 0.25
-      }));
-
-      // Hit-test cache
-      this.renderedNodes = [];
-
-      this._bindEvents();
-      this._resize();
-      this._startAnimLoop();
+      this.originCity = "";
+      this.hoveredCity = this.selectedCity = null;
+      this.hoveredLeg = -1;
+      this.cam = null;
+      this.animation = null;
+      this.frameId = 0;
+      this.mobile = WatercolorMap.sheetLayout;
+      this.overlays = canvas.parentElement.querySelectorAll(".compass, .map-legend, .map-controls, .map-note");
+      this.reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      this.paper = paperTexture();
+      this.terrain = document.createElement("canvas");
+      this.bindEvents();
+      this.resize();
     }
 
-    setGeoData(geoData, coords, allCities) {
-      this.geoData = geoData;
-      this.coords = coords || {};
-      if (allCities) this.allCities = allCities;
-      this.render();
+    setBoundaries(geo) {
+      this.paths = geoPaths(geo);
+      this.cache = null;
+      this.invalidate();
     }
 
-    getZoomTier() {
-      if (this.zoom >= 5.6) return 5;
-      if (this.zoom >= 4.0) return 4;
-      if (this.zoom >= 2.8) return 3;
-      if (this.zoom >= 1.8) return 2;
-      return 1;
-    }
-
-    getCityTier(city, dest, indexItem) {
-      if (TIER1_CITIES.has(city)) return 1;
-      if (TIER2_CITIES.has(city)) return 2;
-      if (TIER3_CITIES.has(city)) return 3;
-      if ((dest && (dest.train_count >= 4 || dest.has_overnight_ideal)) || (indexItem && indexItem.destination_count >= 45)) {
-        return 4;
-      }
-      return 5;
+    setLocations(coords, index) {
+      const missing = this.hasData && this.cities().some(city => !this.locations.has(city));
+      this.locations = new Map(Object.entries(coords).map(([name, pair]) => [name, toPlane(pair)]));
+      this.stations = index.filter(d => this.locations.has(d.city)).map(d => ({
+        city: d.city, tier: tier(d.city), count: d.destination_count, isBackground: true
+      })).sort((a,b) => a.tier - b.tier || b.count - a.count);
+      if (missing) {
+        this.updateLegend();
+        this.resetView(0);
+      } else this.invalidate();
     }
 
     setTheme(theme) {
       this.theme = theme;
-      this.render();
+      this.updateLegend();
+      this.invalidate();
     }
 
-    setDirectData(originCity, destinations, autoFit = true) {
+    setDirectData(origin, results) {
       this.mode = "direct";
-      this.originCity = originCity;
-      this.destinations = destinations || [];
-      if (autoFit) {
-        const cities = [originCity].concat(this.destinations.map((d) => d.to_city));
-        this.fitToCities(cities, 560);
-      } else {
-        this.render();
-      }
+      this.originCity = origin;
+      this.direct = results;
+      this.loop = null;
+      this.updateData();
     }
 
-    setLoopData(originCity, loop, autoFit = true) {
+    setLoopData(origin, loop) {
       this.mode = "loop";
-      this.originCity = originCity;
-      this.activeLoop = loop || null;
-      this.trainPhase = 0;
-      if (autoFit) {
-        const cities = loop && loop.path ? loop.path : [originCity];
-        this.fitToCities(cities, 600);
-      } else {
-        this.render();
-      }
+      this.originCity = origin;
+      this.direct = [];
+      this.loop = loop;
+      this.hoveredLeg = -1;
+      this.updateData();
     }
 
-    setHoveredLeg(legIndex) {
-      if (this.hoveredLegIndex !== legIndex) {
-        this.hoveredLegIndex = legIndex;
-        this.render();
-      }
+    updateData() {
+      this.hoveredCity = this.selectedCity = null;
+      this.hideTooltip();
+      this.updateLegend();
+      this.resetView(!this.hasData ? 0 : 330);
+      this.hasData = true;
+    }
+
+    updateLegend() {
+      const pal = this.theme === "night" ? NIGHT : DAY;
+      const kinds = this.mode === "loop" ? (this.loop ? ["leg", "home"] : []) :
+        Object.keys(legendNames).filter(type => this.direct.some(d => routeType(d) === type));
+      const origin = `<span class="legend-item"><i class="legend-dot legend-origin" style="--dot:${pal.origin}"></i>出发地</span>`;
+      const legend = kinds.map(type => {
+        if (type === "leg" || type === "home") {
+          const home = type === "home";
+          return `<span class="legend-item"><i class="legend-line${home ? " return" : ""}"></i>${home ? "返程" : "环线行程"}</span>`;
+        }
+        return `<span class="legend-item"><i class="legend-dot" style="--dot:${pal[type]}"></i>${legendNames[type]}</span>`;
+      });
+      $("mapLegend").classList.toggle("wide", kinds.length > 2);
+      $("mapLegend").innerHTML = origin + legend.join("");
+      const places = this.cities();
+      const missing = places.filter(c => !this.locations.has(c));
+      $("mapStatusNote").textContent = missing.length ? `${missing.length} 城暂无坐标 · 详见列表` : "线路示意图";
+      $("mapStatusNote").title = missing.join("、");
     }
 
     setHoveredCity(city) {
-      if (this.hoveredCity !== city) {
-        this.hoveredCity = city;
-        this.render();
-      }
+      if (this.hoveredCity === city) return;
+      this.hoveredCity = city;
+      this.invalidate();
+    }
+
+    setHoveredLeg(index) {
+      this.hoveredLeg = index;
+      this.invalidate();
     }
 
     setSelectedCity(city) {
+      this.hideTooltip();
+      if (!this.selectedCity) this.previousCam = this.animation?.to || this.cam;
       this.selectedCity = city;
-      this.render();
+      if (this.w > 1080) {
+        if (!city && this.previousCam) this.moveTo(this.previousCam, 290);
+        else this.resetView();
+      } else this.invalidate();
     }
 
-    animateCameraTo(toZ, toX, toY, duration = 520) {
-      const clampedZ = Math.max(0.75, Math.min(10.0, toZ));
-      if (
-        Math.abs(clampedZ - this.zoom) < 0.004 &&
-        Math.abs(toX - this.panX) < 0.5 &&
-        Math.abs(toY - this.panY) < 0.5
-      ) {
-        this.render();
+    cities() {
+      if (this.mode === "loop") return this.loop ? this.loop.path.slice(0, -1) : [this.originCity];
+      return [this.originCity, ...this.direct.map(d => d.to_city)];
+    }
+
+    bounds() {
+      const main = $("mainView");
+      const w = this.w, h = this.h;
+      if (this.mobile.matches) {
+        const snap = main.dataset.snap;
+        // Use the final snap height even while the CSS transition is still running.
+        const space = snap === "full" ? h * .44 : h - this.sheetHeight($("leftIsland"));
+        return { l: 5, r: w - 5, t: 5, b: Math.max(95, space - 5) };
+      }
+      const island = $("leftIsland");
+      const left = main.classList.contains("is-collapsed") ? 24 : island.offsetLeft + island.offsetWidth + 22;
+      const right = this.w > 1080 && this.selectedCity ? $("detailDrawer").offsetLeft - 10 : w - 12;
+      return { l: left, t: 12, r: Math.max(left + 180, right), b: h - 12 };
+    }
+
+    sheetHeight(panel) {
+      // The explicit target value is computed from the panel's CSS, including safe-area insets.
+      const anim = panel.getAnimations?.().find(a => a.transitionProperty === "height");
+      if (anim) {
+        const frames = anim.effect.getKeyframes();
+        const target = parseFloat(frames[frames.length - 1]?.height);
+        if (Number.isFinite(target)) return target;
+      }
+      return panel.offsetHeight;
+    }
+
+    overlayAreas(bounds, compact) {
+      // Use the actual control sizes. During a sheet transition its final
+      // height is already known even though the controls are still moving.
+      const areas = [];
+      for (const el of this.overlays) {
+        const w = el.offsetWidth, h = el.offsetHeight;
+        if (!w || !h) continue;
+        const x = el.offsetLeft;
+        const bottom = el.classList.contains("map-legend") || el.classList.contains("map-note");
+        const y = compact && !el.classList.contains("compass") ? bounds.b - 7 - h : el.offsetTop;
+        areas.push({ l: x - 4, r: x + w + 4, t: y - 4, b: y + h + 4, bottom });
+      }
+      return areas;
+    }
+
+    fit(bounds, compact, exportCities) {
+      const {l,r,t,b} = bounds;
+      const selected = this.selectedCity && !exportCities && this.w > 1080;
+      const cities = exportCities || (selected ? [this.originCity, this.selectedCity] : this.cities());
+      const points = cities.map(city => this.locations.get(city)).filter(Boolean);
+      const side = compact ? Math.min(40, (r-l)*.1) : Math.min(72, (r-l)*.16);
+      const shortLoop = compact && this.loop && !exportCities && b - t < 215;
+      const top = shortLoop ? 21 : compact ? Math.min(36, (b-t)*.22) : Math.min(68, (b-t)*.16);
+      const bottom = exportCities ? 26 : shortLoop ? 21 : compact ? Math.min(53, (b-t)*.3) : Math.min(91, (b-t)*.2);
+      const frame = { l: l + side, r: r - side - (compact ? 14 : 0), t: t + top, b: b - bottom };
+      if (!exportCities && points.length) {
+        // Leave room for a stop and its number if a control covers it.
+        const trial = frameCamera(points, frame, compact ? 33 : 73);
+        const areas = this.overlayAreas(bounds, compact);
+        const stops = this.loop ? points : points.slice(0, 1);
+        if (stops.some(pt => areas.some(area => overlaps(area, box(project(pt, trial), 24))))) {
+          for (const area of areas) {
+            if (area.bottom) frame.b = Math.max(frame.t + 45, Math.min(frame.b, area.t - 12));
+            else frame.r = Math.max(frame.l + 50, Math.min(frame.r, area.l - 14));
+          }
+        }
+      }
+      return frameCamera(points, frame, compact ? 33 : 73);
+    }
+
+    resize() {
+      const {width, height} = this.canvas.getBoundingClientRect();
+      this.w = Math.max(1, width);
+      this.h = Math.max(1, height);
+      this.dpr = Math.min(devicePixelRatio || 1, this.mobile.matches ? 3 : 2);
+      this.canvas.width = Math.round(this.w * this.dpr);
+      this.canvas.height = Math.round(this.h * this.dpr);
+      this.terrain.width = this.canvas.width;
+      this.terrain.height = this.canvas.height;
+      this.cache = null;
+      this.previousCam = null;
+      this.resetView(0);
+    }
+
+    resetView(duration = 330) {
+      this.moveTo(this.fit(this.bounds(), this.mobile.matches), duration);
+    }
+
+    moveTo(cam, duration = 0) {
+      this.hideTooltip();
+      this.animation = null;
+      if (duration > 0 && this.cam && !this.reduced.matches) {
+        this.animation = { from: this.cam, to: cam, start: performance.now(), duration };
+      } else this.cam = cam;
+      this.invalidate();
+    }
+
+    zoomBy(factor, center = null, duration = 205) {
+      const { l,r,t,b } = this.bounds();
+      const p = center || { x:(l+r)/2, y:(b+t)/2 };
+      const prev = this.animation?.to || this.cam;
+      const k = clamp(prev.k * factor, Math.max(2, Math.min((r-l)/64,(b-t)/50)), 220);
+      const x = p.x - (p.x - prev.x) * k / prev.k;
+      const y = p.y - (p.y - prev.y) * k / prev.k;
+      this.moveTo({x,y,k}, duration);
+    }
+
+    invalidate() {
+      if (!this.frameId) this.frameId = requestAnimationFrame(now => this.render(now));
+    }
+
+    render(now) {
+      this.frameId = 0;
+      if (this.animation) {
+        const { from, to, start, duration } = this.animation;
+        const t = clamp((now - start) / duration, 0, 1);
+        const mix = key => to[key] + (from[key] - to[key]) * (1 - t) ** 3;
+        this.cam = { x:mix("x"), y:mix("y"), k:mix("k") };
+        if (t === 1) this.animation = null;
+        else this.invalidate();
+      }
+      const compact = this.mobile.matches;
+      const bounds = this.bounds();
+      const reserved = this.overlayAreas(bounds, compact);
+      const view = {
+        w:this.w, h:this.h, cam:this.cam, bounds, reserved,
+        compact: compact || bounds.r - bounds.l < 320, night:this.theme === "night",
+        pal:this.theme === "night" ? NIGHT : DAY, focus:this.hoveredCity || this.selectedCity,
+        loop:this.loop, selected:this.selectedCity, poster:false
+      };
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.nodes = this.paint(this.ctx, view);
+      this.syncMarker(view);
+    }
+
+    // Animate only the marker and fade it out as it passes station numbers.
+    syncMarker(view) {
+      const pulse = $("loopPulse");
+      pulse.hidden = !view.track || this.hoveredLeg !== -1 || !!view.focus || !!this.animation;
+      if (!view.track || this.reduced.matches) {
+        this.markerAnimation?.cancel();
+        this.markerPath = null;
         return;
       }
-      this.camAnim = {
-        startTime: performance.now(),
-        duration,
-        fromZ: this.zoom,
-        fromX: this.panX,
-        fromY: this.panY,
-        toZ: clampedZ,
-        toX,
-        toY
-      };
+      if (pulse.hidden || this.markerPath === view.track || !pulse.animate) return;
+      this.markerAnimation?.cancel();
+      this.markerPath = view.track;
+      pulse.style.offsetPath = `path("${view.track}")`;
+      const stops = view.distances;
+      const length = stops[stops.length - 1];
+      if (!length) return;
+      const frames = [];
+      function at(d, opacity) {
+        const offset = d / length;
+        frames.push({ offset, offsetDistance: `${offset * 100}%`, opacity });
+      }
+      at(0, 0);
+      for (let i = 1; i < stops.length; i++) {
+        const start = stops[i - 1], end = stops[i];
+        if (end - start < 32) continue;
+        at(start + 11, 0);
+        if (end - start <= 40) at((start + end) / 2, 1);
+        else {
+          at(start + 20, 1);
+          at(end - 20, 1);
+        }
+        at(end - 11, 0);
+      }
+      at(length, 0);
+      this.markerAnimation = pulse.animate(frames, { duration: 17000, iterations: Infinity });
     }
 
-    fitToCities(cities, duration = 560) {
-      if (!this.width || !this.height) return;
-      const pts = [];
-      for (const c of cities || []) {
-        const co = this.getCoord(c);
-        if (co) pts.push(this._projectBase(co[0], co[1]));
-      }
-      if (pts.length === 0) {
-        this.animateCameraTo(1.0, 0, 0, duration);
-        return;
-      }
-
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      for (const p of pts) {
-        if (p.x0 < minX) minX = p.x0;
-        if (p.x0 > maxX) maxX = p.x0;
-        if (p.y0 < minY) minY = p.y0;
-        if (p.y0 > maxY) maxY = p.y0;
-      }
-
-      // Compute visible open area avoiding floating left island / mobile bottom sheet, top bar, bottom legend
-      const leftIsland = document.getElementById("leftIsland");
-      const leftCollapsed = leftIsland && leftIsland.classList.contains("collapsed");
-      const drawerEl = document.getElementById("detailDrawer");
-      const drawerOpen = drawerEl && !drawerEl.classList.contains("hidden");
-      const isMobile = this.width <= 768;
-
-      let leftSafe, rightSafe, topSafe, botSafe;
-      if (isMobile) {
-        const topbarEl = document.querySelector(".floating-topbar");
-        const topbarH = topbarEl ? topbarEl.getBoundingClientRect().bottom : 100;
-        const sheetH = leftIsland ? leftIsland.getBoundingClientRect().height : Math.round(this.height * 0.46);
-        leftSafe = 16;
-        rightSafe = 16;
-        topSafe = Math.round(topbarH) + 14;
-        // If sheet is dragged up to near-full, still keep a reasonable minimum map area
-        botSafe = Math.min(Math.round(this.height * 0.72), Math.round(sheetH) + 12);
-      } else {
-        leftSafe = this.width > 900 && !leftCollapsed ? 392 : 44;
-        rightSafe = this.width > 1100 && drawerOpen ? 428 : 56;
-        topSafe = 86;
-        botSafe = 72;
-      }
-
-      const safeW = Math.max(220, this.width - leftSafe - rightSafe);
-      const safeH = Math.max(200, this.height - topSafe - botSafe);
-      const safeCX = leftSafe + safeW / 2;
-      const safeCY = topSafe + safeH / 2;
-
-      const bw = Math.max(55, maxX - minX);
-      const bh = Math.max(55, maxY - minY);
-      const cx0 = (minX + maxX) / 2;
-      const cy0 = (minY + maxY) / 2;
-
-      let targetZ = Math.min((safeW * 0.78) / bw, (safeH * 0.76) / bh);
-      if (pts.length === 1) targetZ = 2.0;
-      targetZ = Math.max(0.92, Math.min(3.4, targetZ));
-
-      const targetX = safeCX - this.width / 2 - (cx0 - this.width / 2) * targetZ;
-      const targetY = safeCY - this.height / 2 - (cy0 - this.height / 2) * targetZ;
-
-      this.animateCameraTo(targetZ, targetX, targetY, duration);
-    }
-
-    zoomBy(factor) {
-      const targetZ = Math.max(0.75, Math.min(10.0, this.zoom * factor));
-      const ratio = targetZ / this.zoom;
-      this.animateCameraTo(targetZ, this.panX * ratio, this.panY * ratio, 260);
-    }
-
-    resetView() {
-      const cities =
-        this.mode === "loop" && this.activeLoop && this.activeLoop.path
-          ? this.activeLoop.path
-          : [this.originCity].concat(this.destinations.map((d) => d.to_city));
-      this.fitToCities(cities, 500);
-    }
-
-    getCoord(city) {
-      return this.coords[city] || this.coords[city + "市"] || null;
-    }
-
-    _projectBase(lng, lat) {
-      const w = this.width;
-      const h = this.height;
-      const minLng = 72.5;
-      const maxLng = 136.5;
-      const minLat = 16.5;
-      const maxLat = 54.5;
-
-      const leftOffset = w > 1100 ? 155 : 0;
-      const padX = 48;
-      const padY = 64;
-      const availW = Math.max(240, w - leftOffset - padX * 2);
-      const availH = Math.max(240, h - padY * 2);
-
-      const cosLat = Math.cos((35.5 * Math.PI) / 180);
-      const spanX = (maxLng - minLng) * cosLat;
-      const spanY = maxLat - minLat;
-      const baseScale = Math.min(availW / spanX, availH / spanY);
-
-      const centerLng = 104.5;
-      const centerLat = 35.6;
-      const originScreenX = w / 2 + leftOffset * 0.45;
-      const originScreenY = h / 2 + 12;
-
-      return {
-        x0: originScreenX + (lng - centerLng) * cosLat * baseScale,
-        y0: originScreenY - (lat - centerLat) * baseScale
-      };
-    }
-
-    /**
-     * Mercator-like projection centered on China (104.5°E, 35.5°N)
-     */
-    project(lng, lat) {
-      const { x0, y0 } = this._projectBase(lng, lat);
-      return {
-        x: this.width / 2 + (x0 - this.width / 2) * this.zoom + this.panX,
-        y: this.height / 2 + (y0 - this.height / 2) * this.zoom + this.panY
-      };
-    }
-
-    _resize() {
-      const rect = this.canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this.width = Math.max(300, rect.width);
-      this.height = Math.max(300, rect.height);
-      this.canvas.width = Math.round(this.width * dpr);
-      this.canvas.height = Math.round(this.height * dpr);
-      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.render();
-    }
-
-    _bindEvents() {
-      window.addEventListener("resize", () => this._resize());
-
-      this.canvas.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        this.camAnim = null; // 用户手动滚轮时立刻交出镜头控制权
-        const factor = e.deltaY < 0 ? 1.12 : 0.89;
-        const rect = this.canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        const prevZoom = this.zoom;
-        const nextZoom = Math.max(0.75, Math.min(10.0, prevZoom * factor));
-        const ratio = nextZoom / prevZoom;
-        this.panX = mx - this.width / 2 - (mx - this.width / 2 - this.panX) * ratio;
-        this.panY = my - this.height / 2 - (my - this.height / 2 - this.panY) * ratio;
-        this.zoom = nextZoom;
-        this.render();
-      }, { passive: false });
-
-      this.canvas.addEventListener("dblclick", (e) => {
-        const rect = this.canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-
-        let hit = null;
-        let bestD = 16;
-        for (const node of this.renderedNodes) {
-          const d = Math.hypot(mx - node.x, my - node.y);
-          if (d < bestD) {
-            bestD = d;
-            hit = node;
-          }
-        }
-
-        if (hit && this.callbacks.onDoubleClickCity) {
-          this.callbacks.onDoubleClickCity(hit);
-          return;
-        }
-
-        // 双击地图空白处：以鼠标为中心丝滑放大一级
-        const prevZoom = this.zoom;
-        const nextZoom = Math.min(10.0, prevZoom * 1.55);
-        const ratio = nextZoom / prevZoom;
-        const nextPanX = mx - this.width / 2 - (mx - this.width / 2 - this.panX) * ratio;
-        const nextPanY = my - this.height / 2 - (my - this.height / 2 - this.panY) * ratio;
-        this.animateCameraTo(nextZoom, nextPanX, nextPanY, 340);
-      });
-
-      this.canvas.addEventListener("mousedown", (e) => {
-        this.camAnim = null;
-        this.isDragging = true;
-        this.dragMoved = false;
-        this.lastMouse = { x: e.clientX, y: e.clientY };
-      });
-
-      // Touch support for mobile: 1-finger pan/tap + 2-finger pinch-to-zoom
-      let touchMode = null; // "pan" | "pinch"
-      let lastTouch = null;
-      let touchMoved = false;
-      let lastPinchDist = 0;
-
-      this.canvas.addEventListener("touchstart", (e) => {
-        this.camAnim = null;
-        if (e.touches.length === 1) {
-          touchMode = "pan";
-          touchMoved = false;
-          lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        } else if (e.touches.length === 2) {
-          touchMode = "pinch";
-          touchMoved = true;
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          lastPinchDist = Math.hypot(dx, dy);
-        }
-      }, { passive: true });
-
-      this.canvas.addEventListener("touchmove", (e) => {
-        if (touchMode === "pan" && e.touches.length === 1 && lastTouch) {
-          e.preventDefault();
-          const tx = e.touches[0].clientX;
-          const ty = e.touches[0].clientY;
-          const dx = tx - lastTouch.x;
-          const dy = ty - lastTouch.y;
-          if (Math.hypot(dx, dy) > 4) touchMoved = true;
-          this.panX += dx;
-          this.panY += dy;
-          lastTouch = { x: tx, y: ty };
-          this.render();
-        } else if (touchMode === "pinch" && e.touches.length === 2) {
-          e.preventDefault();
-          const t0 = e.touches[0];
-          const t1 = e.touches[1];
-          const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-          if (lastPinchDist > 10) {
-            const factor = dist / lastPinchDist;
-            const rect = this.canvas.getBoundingClientRect();
-            const mx = (t0.clientX + t1.clientX) / 2 - rect.left;
-            const my = (t0.clientY + t1.clientY) / 2 - rect.top;
-            const prevZoom = this.zoom;
-            const nextZoom = Math.max(0.75, Math.min(10.0, prevZoom * factor));
-            const ratio = nextZoom / prevZoom;
-            this.panX = mx - this.width / 2 - (mx - this.width / 2 - this.panX) * ratio;
-            this.panY = my - this.height / 2 - (my - this.height / 2 - this.panY) * ratio;
-            this.zoom = nextZoom;
-            this.render();
-          }
-          lastPinchDist = dist;
-        }
-      }, { passive: false });
-
-      this.canvas.addEventListener("touchend", (e) => {
-        if (touchMode === "pan" && !touchMoved && lastTouch) {
-          const rect = this.canvas.getBoundingClientRect();
-          const mx = lastTouch.x - rect.left;
-          const my = lastTouch.y - rect.top;
-          let hit = null;
-          let bestD = 22; // Slightly larger touch tap radius on mobile
-          for (const node of this.renderedNodes) {
-            const d = Math.hypot(mx - node.x, my - node.y);
-            if (d < bestD) {
-              bestD = d;
-              hit = node;
-            }
-          }
-          if (hit && this.callbacks.onSelectCity) {
-            this.selectedCity = hit.city;
-            this.render();
-            this.callbacks.onSelectCity(hit);
-          }
-        }
-        if (e.touches.length === 0) {
-          touchMode = null;
-          lastTouch = null;
-        }
-      });
-
-      window.addEventListener("mousemove", (e) => {
-        const rect = this.canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-
-        if (this.isDragging) {
-          const dx = e.clientX - this.lastMouse.x;
-          const dy = e.clientY - this.lastMouse.y;
-          if (Math.hypot(dx, dy) > 2) this.dragMoved = true;
-          this.panX += dx;
-          this.panY += dy;
-          this.lastMouse = { x: e.clientX, y: e.clientY };
-          this.render();
-          return;
-        }
-
-        if (mx < 0 || my < 0 || mx > this.width || my > this.height) {
-          this._hideTooltip();
-          return;
-        }
-
-        // Hit test city nodes
-        let hit = null;
-        let bestD = 15;
-        for (const node of this.renderedNodes) {
-          const d = Math.hypot(mx - node.x, my - node.y);
-          if (d < bestD) {
-            bestD = d;
-            hit = node;
-          }
-        }
-
-        if (hit) {
-          this.canvas.style.cursor = "pointer";
-          if (this.hoveredCity !== hit.city) {
-            this.hoveredCity = hit.city;
-            if (this.callbacks.onHoverCity) this.callbacks.onHoverCity(hit.city);
-            this.render();
-          }
-          this._showTooltip(hit, mx, my);
-        } else {
-          this.canvas.style.cursor = this.isDragging ? "grabbing" : "grab";
-          if (this.hoveredCity !== null) {
-            this.hoveredCity = null;
-            if (this.callbacks.onHoverCity) this.callbacks.onHoverCity(null);
-            this.render();
-          }
-          this._hideTooltip();
-        }
-      });
-
-      window.addEventListener("mouseup", (e) => {
-        if (!this.isDragging) return;
-        this.isDragging = false;
-        if (!this.dragMoved) {
-          const rect = this.canvas.getBoundingClientRect();
-          const mx = e.clientX - rect.left;
-          const my = e.clientY - rect.top;
-          let hit = null;
-          let bestD = 16;
-          for (const node of this.renderedNodes) {
-            const d = Math.hypot(mx - node.x, my - node.y);
-            if (d < bestD) {
-              bestD = d;
-              hit = node;
-            }
-          }
-          if (hit && this.callbacks.onSelectCity) {
-            this.selectedCity = hit.city;
-            this.render();
-            this.callbacks.onSelectCity(hit);
-          } else if (hit && hit.dest && this.callbacks.onSelectDest) {
-            this.callbacks.onSelectDest(hit.dest);
-          }
-        }
-      });
-    }
-
-    _showTooltip(node, x, y) {
-      if (!this.tooltipEl) return;
-      let html = "";
-      if (node.isOrigin) {
-        html = `<div class="tooltip-title"><span>📍 ${node.city}</span><span class="tooltip-price">出发地</span></div>
-                <div class="tooltip-sub">今晚从这里坐上卧铺出发</div>`;
-      } else if (node.dest) {
-        const d = node.dest;
-        const priceStr = d.bestPrice ? `¥${d.bestPrice}` : "查实时价";
-        const bt = d.bestTrain;
-        const timeStr = bt ? `${bt.display_code || bt.train_code} · ${bt.depart_time}→${bt.arrive_time}` : `${d.train_count} 趟直达`;
-        html = `<div class="tooltip-title"><span>${this.originCity} → ${d.to_city}</span><span class="tooltip-price">${priceStr}</span></div>
-                <div class="tooltip-sub">${timeStr} · 共 ${d.filteredTrains.length} 趟</div>`;
-      } else if (node.loopInfo) {
-        html = `<div class="tooltip-title"><span>第 ${node.loopInfo.step} 站 · ${node.city}</span></div>
-                <div class="tooltip-sub">${node.loopInfo.sub}</div>`;
-      } else if (node.isBackground) {
-        html = `<div class="tooltip-title"><span>${node.city}</span><span class="tooltip-price">单击选中</span></div>
-                <div class="tooltip-sub">双击直接设为出发地</div>`;
-      }
-      if (!html) return;
-      this.tooltipEl.innerHTML = html;
-      this.tooltipEl.style.left = `${Math.min(this.width - 210, Math.max(10, x))}px`;
-      this.tooltipEl.style.top = `${Math.max(40, Math.min(this.height - 40, y))}px`;
-      this.tooltipEl.classList.remove("hidden");
-    }
-
-    _hideTooltip() {
-      if (this.tooltipEl) this.tooltipEl.classList.add("hidden");
-    }
-
-    _startAnimLoop() {
-      const tick = (now) => {
-        let needsRender = false;
-
-        // Silky cubic ease-out camera transition
-        if (this.camAnim) {
-          const elapsed = now - this.camAnim.startTime;
-          const rawT = Math.min(1, elapsed / this.camAnim.duration);
-          // Smooth quintic-cubic easeOut
-          const ease = 1 - Math.pow(1 - rawT, 3.2);
-          this.zoom = this.camAnim.fromZ + (this.camAnim.toZ - this.camAnim.fromZ) * ease;
-          this.panX = this.camAnim.fromX + (this.camAnim.toX - this.camAnim.fromX) * ease;
-          this.panY = this.camAnim.fromY + (this.camAnim.toY - this.camAnim.fromY) * ease;
-          if (rawT >= 1) {
-            this.zoom = this.camAnim.toZ;
-            this.panX = this.camAnim.toX;
-            this.panY = this.camAnim.toY;
-            this.camAnim = null;
-          }
-          needsRender = true;
-        }
-
-        if (this.mode === "loop" && this.activeLoop && this.activeLoop.legs.length > 0) {
-          this.trainPhase = (this.trainPhase + 0.0028) % 1;
-          needsRender = true;
-        }
-
-        if (needsRender) {
-          this.render();
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
-
-    _palette() {
-      if (this.theme === "night") {
-        return {
-          seaTop: "#0D1624",
-          seaBot: "#152438",
-          grid: "rgba(180, 210, 240, 0.06)",
-          landFill: "#203149",
-          landStroke: "#3B5578",
-          landShadow: "rgba(5, 10, 18, 0.45)",
-          origin: "#E06A50",
-          weekend: "#E87A61",
-          overnight: "#F2C97D",
-          epic: "#6BB0D6",
-          other: "#6CA884",
-          labelBg: "rgba(22, 34, 53, 0.88)",
-          labelText: "#F6EFE0"
-        };
-      }
-      return {
-        seaTop: "#DCEBF0",
-        seaBot: "#C7DFE8",
-        grid: "rgba(63, 118, 148, 0.09)",
-        landFill: "#FAF4E5",
-        landStroke: "#C7B79B",
-        landShadow: "rgba(63, 118, 148, 0.16)",
-        origin: "#C84B31",
-        weekend: "#C84B31",
-        overnight: "#D4882A",
-        epic: "#3F7694",
-        other: "#4E7A5B",
-        labelBg: "rgba(255, 253, 248, 0.92)",
-        labelText: "#3A291F"
-      };
-    }
-
-    _drawArc(p1, p2, curvature = 0.18) {
-      const mx = (p1.x + p2.x) / 2;
-      const my = (p1.y + p2.y) / 2;
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
-      const cx = mx - dy * curvature;
-      const cy = my + dx * curvature;
-      return { cx, cy };
-    }
-
-    _pointOnQuad(p1, c, p2, t) {
-      const mt = 1 - t;
-      return {
-        x: mt * mt * p1.x + 2 * mt * t * c.cx + t * t * p2.x,
-        y: mt * mt * p1.y + 2 * mt * t * c.cy + t * t * p2.y
-      };
-    }
-
-    render() {
-      const ctx = this.ctx;
-      const w = this.width;
-      const h = this.height;
-      if (!w || !h) return;
-
-      const pal = this._palette();
-      this.renderedNodes = [];
-
-      // 1. Flat Adriatic Ocean Background
-      ctx.fillStyle = pal.seaTop;
-      ctx.fillRect(0, 0, w, h);
-
-      // Night stars
-      if (this.theme === "night") {
-        for (const s of this.stars) {
-          ctx.fillStyle = `rgba(242, 201, 125, ${s.a})`;
-          ctx.beginPath();
-          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Subtle nautical grid lines
-      ctx.strokeStyle = pal.grid;
-      ctx.lineWidth = 1;
-      for (let lng = 75; lng <= 135; lng += 10) {
-        const a = this.project(lng, 16);
-        const b = this.project(lng, 54);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-      for (let lat = 20; lat <= 50; lat += 10) {
-        const a = this.project(72, lat);
-        const b = this.project(136, lat);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-
-      // 2. Editorial Flat China Landmass with Coastal Foam Halo & Subtle Province Tints
-      if (this.geoData && this.geoData.features) {
-        const provinceTints = this.theme === "night"
-          ? ["#1E2F46", "#21344D", "#1C2C42", "#243752"]
-          : ["#FBF7EC", "#F7F1E2", "#F9F4E7", "#F4ECDB"];
-        const foamStroke = this.theme === "night"
-          ? "rgba(106, 174, 211, 0.14)"
-          : "rgba(255, 253, 249, 0.65)";
-
-        const traceFeature = (feat) => {
-          const geom = feat.geometry;
-          if (!geom) return false;
-          const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
-          ctx.beginPath();
-          for (const poly of polys) {
-            for (const ring of poly) {
-              if (!ring || ring.length < 2) continue;
-              const step = ring.length > 180 ? 2 : 1;
-              for (let i = 0; i < ring.length; i += step) {
-                const pt = this.project(ring[i][0], ring[i][1]);
-                if (i === 0) ctx.moveTo(pt.x, pt.y);
-                else ctx.lineTo(pt.x, pt.y);
-              }
-              ctx.closePath();
-            }
-          }
-          return true;
-        };
-
-        // Pass A: Soft coastal sea-foam outer ring
-        ctx.save();
-        ctx.strokeStyle = foamStroke;
-        ctx.lineWidth = 7;
-        ctx.lineJoin = "round";
-        for (const feat of this.geoData.features) {
-          if (traceFeature(feat)) ctx.stroke();
-        }
-        ctx.restore();
-
-        // Pass B: Alternating subtle editorial province fills + crisp 0.9px hairlines
-        ctx.save();
-        ctx.strokeStyle = pal.landStroke;
-        ctx.lineWidth = 0.9;
-        ctx.lineJoin = "round";
-        this.geoData.features.forEach((feat, idx) => {
-          if (!traceFeature(feat)) return;
-          ctx.fillStyle = provinceTints[idx % provinceTints.length];
-          ctx.fill();
-          ctx.stroke();
-        });
-        ctx.restore();
-      }
-
-      // 3. Routes & Cities
-      if (this.mode === "loop") {
-        this._renderLoopLayer(ctx, pal);
-      } else {
-        this._renderDirectLayer(ctx, pal);
-      }
-
-      // 4. Update 5-tier zoom indicator in map legend
-      const statusEl = document.getElementById("mapStatusNote");
-      if (statusEl) {
-        const tier = this.getZoomTier();
-        const tierDesc =
-          tier === 1
-            ? "一级·核心大城"
-            : tier === 2
-              ? "二级·省会首府"
-              : tier === 3
-                ? "三级·枢纽文旅"
-                : tier === 4
-                  ? "四级·区域地市"
-                  : "五级·省域全量小城";
-        statusEl.textContent = `${tierDesc} (${this.zoom.toFixed(1)}x)`;
-      }
-    }
-
-    /**
-     * 在当前缩放级别下，绘制全国背景站点与五级渐进式地名标注（放大到单省大小展开全部小城市）
-     */
-    _renderTieredBackgroundCities(ctx, pal, placedBoxes, labeledSet, directCitySet) {
-      const tier = this.getZoomTier();
-      // 1-2级只看大城/省会；3级看枢纽文旅；4级看区域地市；5级（单省放大）展开全部 677 个小城站点
-      const maxBgTier = tier <= 2 ? tier : tier === 3 ? 3 : tier === 4 ? 4 : 5;
-      const minGap = tier === 1 ? 66 : tier === 2 ? 56 : tier === 3 ? 46 : tier === 4 ? 34 : 22;
-
-      const candidates = [];
-      for (const item of this.allCities) {
-        const city = item.city;
-        if (labeledSet.has(city) || directCitySet.has(city)) continue;
-        const cTier = this.getCityTier(city, null, item);
-        if (cTier > maxBgTier) continue;
-        const coord = this.getCoord(city);
-        if (!coord) continue;
-        const p = this.project(coord[0], coord[1]);
-        // 视口裁剪
-        if (p.x < -30 || p.x > this.width + 30 || p.y < -20 || p.y > this.height + 20) continue;
-        candidates.push({ city, p, cTier });
-      }
-
-      candidates.sort((a, b) => a.cTier - b.cTier);
-
-      for (const item of candidates) {
-        const isSel = item.city === this.selectedCity;
-        const isHov = item.city === this.hoveredCity;
-
-        // 绘制站点圆点（选中/悬停时高亮）
-        ctx.save();
-        if (isSel || isHov) {
-          ctx.beginPath();
-          ctx.arc(item.p.x, item.p.y, 7.5, 0, Math.PI * 2);
-          ctx.strokeStyle = pal.origin;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-        ctx.beginPath();
-        ctx.arc(item.p.x, item.p.y, isSel || isHov ? 4.2 : (item.cTier === 1 ? 2.4 : 1.8), 0, Math.PI * 2);
-        ctx.fillStyle = isSel || isHov
-          ? pal.origin
-          : (this.theme === "night" ? "rgba(197, 185, 165, 0.35)" : "rgba(111, 89, 73, 0.28)");
-        ctx.fill();
-        ctx.restore();
-
-        // 注册到点击命中列表，确保地图上任意可见城市都可点击选中
-        this.renderedNodes.push({ city: item.city, x: item.p.x, y: item.p.y, isBackground: true });
-
-        if (isSel || isHov) {
-          this._drawCityPill(ctx, item.city, item.p.x, item.p.y - 11, pal, true);
-          placedBoxes.push({ x: item.p.x, y: item.p.y });
-          labeledSet.add(item.city);
-          continue;
-        }
-
-        // 防重叠文字标注
-        const tooClose = placedBoxes.some((b) => Math.hypot(b.x - item.p.x, b.y - item.p.y) < minGap);
-        if (tooClose) continue;
-
-        ctx.save();
-        ctx.font = `${item.cTier === 1 ? "600 10.5px" : "400 10px"} "Noto Sans SC", sans-serif`;
-        ctx.fillStyle = this.theme === "night" ? "rgba(197, 185, 165, 0.58)" : "rgba(111, 89, 73, 0.62)";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText(item.city, item.p.x, item.p.y - 4);
-        ctx.restore();
-
-        placedBoxes.push({ x: item.p.x, y: item.p.y });
-        labeledSet.add(item.city);
-      }
-    }
-
-    _renderDirectLayer(ctx, pal) {
-      const originCoord = this.getCoord(this.originCity);
-      if (!originCoord) return;
-      const pOrigin = this.project(originCoord[0], originCoord[1]);
-
-      const tier = this.getZoomTier();
-      const minGap = tier === 1 ? 62 : tier === 2 ? 52 : tier === 3 ? 42 : tier === 4 ? 30 : 20;
-
-      // Draw arcs first (non-highlighted, then highlighted on top)
-      const normalDests = [];
-      const focusDests = [];
-      const directCitySet = new Set([this.originCity]);
-
-      for (const d of this.destinations) {
-        directCitySet.add(d.to_city);
-        const c = this.getCoord(d.to_city);
-        if (!c) continue;
-        const p = this.project(c[0], c[1]);
-        const isFocus = d.to_city === this.hoveredCity || d.to_city === this.selectedCity;
-        const item = { d, p, cTier: this.getCityTier(d.to_city, d) };
-        if (isFocus) focusDests.push(item);
-        else normalDests.push(item);
-      }
-
-      const drawOneArc = ({ d, p }, focus) => {
-        let color = pal.other;
-        let isDashed = false;
-        if (d.has_weekend_roundtrip) color = pal.weekend;
-        else if (d.has_overnight_ideal) color = pal.overnight;
-        else if (d.maxDurationMin >= 1440) {
-          color = pal.epic;
-          isDashed = true;
-        }
-
-        const ctrl = this._drawArc(pOrigin, p, 0.16);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(pOrigin.x, pOrigin.y);
-        ctx.quadraticCurveTo(ctrl.cx, ctrl.cy, p.x, p.y);
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = focus ? 0.96 : (this.hoveredCity ? 0.14 : 0.36);
-        ctx.lineWidth = focus ? 2.6 : 1.2;
-        if (isDashed && !focus) ctx.setLineDash([4, 4]);
-        ctx.stroke();
-        ctx.restore();
-
-        // Destination Dot
-        ctx.save();
-        const r = focus ? 5.8 : (d.has_weekend_roundtrip ? 4.2 : 3.2);
-        if (d.has_weekend_roundtrip || focus) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, r + 3, 0, Math.PI * 2);
-          ctx.strokeStyle = color;
-          ctx.globalAlpha = focus ? 0.65 : 0.35;
-          ctx.lineWidth = 1.3;
-          ctx.stroke();
-        }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = color;
-        ctx.globalAlpha = focus ? 1 : (this.hoveredCity ? 0.35 : 0.92);
-        ctx.fill();
-        ctx.strokeStyle = this.theme === "night" ? "#131E2E" : "#FFFDF8";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.restore();
-
-        this.renderedNodes.push({ city: d.to_city, x: p.x, y: p.y, dest: d });
-      };
-
-      for (const item of normalDests) drawOneArc(item, false);
-      for (const item of focusDests) drawOneArc(item, true);
-
-      // 3-Tier Progressive Labeling for Direct Destinations
-      const labeled = new Set([this.originCity]);
-      const placedBoxes = [{ x: pOrigin.x, y: pOrigin.y }];
-
-      // Always label focused/selected city first
-      for (const item of focusDests) {
-        this._drawCityPill(ctx, item.d.to_city, item.p.x, item.p.y - 12, pal, true);
-        labeled.add(item.d.to_city);
-        placedBoxes.push({ x: item.p.x, y: item.p.y });
-      }
-
-      // Sort reachable destinations by tier (1 -> 2 -> 3) so capitals/major cities win collision slots
-      const sortedForLabel = normalDests
-        .filter((item) => item.cTier <= tier)
-        .sort((a, b) => a.cTier - b.cTier || (b.d.train_count || 0) - (a.d.train_count || 0));
-
-      for (const item of sortedForLabel) {
-        if (labeled.has(item.d.to_city)) continue;
-        if (item.p.x < -30 || item.p.x > this.width + 30 || item.p.y < -20 || item.p.y > this.height + 20) continue;
-        const tooClose = placedBoxes.some((b) => Math.hypot(b.x - item.p.x, b.y - item.p.y) < minGap);
-        if (tooClose) continue;
-        this._drawCityPill(ctx, item.d.to_city, item.p.x, item.p.y - 10, pal, item.cTier === 1);
-        placedBoxes.push({ x: item.p.x, y: item.p.y });
-        labeled.add(item.d.to_city);
-      }
-
-      // Also draw tiered nationwide background stations (capitals at Tier 1, hubs at Tier 2, all 677 at Tier 3)
-      this._renderTieredBackgroundCities(ctx, pal, placedBoxes, labeled, directCitySet);
-
-      // Draw Origin Pin on top
-      this._drawOriginPin(ctx, this.originCity, pOrigin, pal);
-      this.renderedNodes.push({ city: this.originCity, x: pOrigin.x, y: pOrigin.y, isOrigin: true });
-    }
-
-    _renderLoopLayer(ctx, pal) {
-      const originCoord = this.getCoord(this.originCity);
-      if (originCoord) {
-        const pOrigin = this.project(originCoord[0], originCoord[1]);
-        if (!this.activeLoop || !this.activeLoop.legs.length) {
-          this._drawOriginPin(ctx, this.originCity, pOrigin, pal);
-          return;
-        }
-      }
-
-      const loop = this.activeLoop;
-      if (!loop || !loop.legs.length) return;
-
-      // Compute screen centroid of all loop stops so arcs always bow gently OUTWARD (never tangled inward!)
-      const stopPts = [];
-      for (let i = 0; i < loop.path.length - 1; i++) {
-        const c = this.getCoord(loop.path[i]);
-        if (c) stopPts.push(this.project(c[0], c[1]));
-      }
-      let centroidX = 0, centroidY = 0;
-      for (const sp of stopPts) { centroidX += sp.x; centroidY += sp.y; }
-      if (stopPts.length) {
-        centroidX /= stopPts.length;
-        centroidY /= stopPts.length;
-      }
-
-      const legGeoms = [];
-      for (let i = 0; i < loop.legs.length; i++) {
-        const leg = loop.legs[i];
-        const c1 = this.getCoord(leg.from);
-        const c2 = this.getCoord(leg.to);
-        if (!c1 || !c2) continue;
-        const p1 = this.project(c1[0], c1[1]);
-        const p2 = this.project(c2[0], c2[1]);
-
-        // Choose outward curvature sign relative to loop centroid
-        const mx = (p1.x + p2.x) / 2;
-        const my = (p1.y + p2.y) / 2;
-        const dx = p2.x - p1.x;
-        const dy = p2.y - p1.y;
-        const nx = -dy;
-        const ny = dx;
-        const outDot = (mx - centroidX) * nx + (my - centroidY) * ny;
-        const curv = (outDot >= 0 ? 1 : -1) * 0.13;
-        const ctrl = this._drawArc(p1, p2, curv);
-        legGeoms.push({ leg, p1, p2, ctrl, index: i });
-      }
-
-      // Draw each leg: unified crisp solid terracotta route (dim non-hovered legs when hovering a leg)
-      const hasHoverLeg = this.hoveredLegIndex >= 0;
-      for (const g of legGeoms) {
-        const isFocus = g.index === this.hoveredLegIndex;
-        const isLastLeg = g.index === legGeoms.length - 1;
-        const mainColor = isFocus ? pal.origin : (isLastLeg ? pal.epic : pal.origin);
-        const alpha = hasHoverLeg ? (isFocus ? 1 : 0.25) : 0.88;
-
-        ctx.save();
-        // Soft track halo
-        ctx.beginPath();
-        ctx.moveTo(g.p1.x, g.p1.y);
-        ctx.quadraticCurveTo(g.ctrl.cx, g.ctrl.cy, g.p2.x, g.p2.y);
-        ctx.strokeStyle = mainColor;
-        ctx.lineWidth = isFocus ? 9 : 6;
-        ctx.lineCap = "round";
-        ctx.globalAlpha = isFocus ? 0.22 : 0.12;
-        ctx.stroke();
-
-        // Crisp solid inner route curve
-        ctx.beginPath();
-        ctx.moveTo(g.p1.x, g.p1.y);
-        ctx.quadraticCurveTo(g.ctrl.cx, g.ctrl.cy, g.p2.x, g.p2.y);
-        ctx.strokeStyle = mainColor;
-        ctx.lineWidth = isFocus ? 3.2 : 2.3;
-        ctx.lineCap = "round";
-        ctx.globalAlpha = alpha;
-        ctx.stroke();
-        ctx.restore();
-
-        // Midpoint directional chevron
-        const mid = this._pointOnQuad(g.p1, g.ctrl, g.p2, 0.52);
-        const midPrev = this._pointOnQuad(g.p1, g.ctrl, g.p2, 0.46);
-        const ang = Math.atan2(mid.y - midPrev.y, mid.x - midPrev.x);
-        ctx.save();
-        ctx.translate(mid.x, mid.y);
-        ctx.rotate(ang);
-        ctx.strokeStyle = mainColor;
-        ctx.globalAlpha = alpha;
-        ctx.lineWidth = 2;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(-4, -3.8);
-        ctx.lineTo(2.5, 0);
-        ctx.lineTo(-4, 3.8);
-        ctx.stroke();
-        ctx.restore();
-
-        // If hovering this leg in the left timeline, show train pill right on the arc midpoint
-        if (isFocus) {
-          const e = g.leg.edge;
-          this._drawCityPill(ctx, `${e.c} · ${e.dep}–${e.arr}`, mid.x, mid.y - 16, pal, true, true);
-        }
-      }
-
-      // Draw sleek luminous comet bead gliding smoothly along the loop (replaces boxy cartoon train)
-      if (legGeoms.length > 0 && !hasHoverLeg) {
-        const scaled = this.trainPhase * legGeoms.length;
-        const idx = Math.min(legGeoms.length - 1, Math.floor(scaled));
-        const localT = scaled - idx;
-        const g = legGeoms[idx];
-
-        // Soft luminous comet tail (5 trailing dots)
-        for (let k = 5; k >= 1; k--) {
-          const tt = Math.max(0, localT - k * 0.022);
-          const tp = this._pointOnQuad(g.p1, g.ctrl, g.p2, tt);
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(tp.x, tp.y, 4.2 - k * 0.55, 0, Math.PI * 2);
-          ctx.fillStyle = this.theme === "night" ? "#F5CE82" : "#C74A32";
-          ctx.globalAlpha = (6 - k) * 0.1;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Crisp glowing lead bead
-        const pos = this._pointOnQuad(g.p1, g.ctrl, g.p2, localT);
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, 8, 0, Math.PI * 2);
-        ctx.fillStyle = this.theme === "night" ? "rgba(245, 206, 130, 0.25)" : "rgba(199, 74, 50, 0.20)";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = this.theme === "night" ? "#F5CE82" : "#FFFDF9";
-        ctx.strokeStyle = pal.origin;
-        ctx.lineWidth = 2.2;
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Draw refined hollow-ring stops + integrated numbered pills ("01 天津")
-      const loopLabeled = new Set([this.originCity]);
-      const loopPlaced = [];
-      if (originCoord) {
-        const pO = this.project(originCoord[0], originCoord[1]);
-        loopPlaced.push({ x: pO.x, y: pO.y });
-      }
-      for (let i = 1; i < loop.path.length - 1; i++) {
-        const city = loop.path[i];
-        const c = this.getCoord(city);
-        if (!c) continue;
-        const p = this.project(c[0], c[1]);
-        loopLabeled.add(city);
-        loopPlaced.push({ x: p.x, y: p.y });
-
-        const isCityHover = city === this.hoveredCity;
-
-        // Refined hollow-ring node (clean & cohesive with flat aesthetic)
-        ctx.save();
-        if (isCityHover) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(199, 74, 50, 0.18)";
-          ctx.fill();
-        }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, isCityHover ? 6.2 : 5.2, 0, Math.PI * 2);
-        ctx.fillStyle = this.theme === "night" ? "#1B2A3E" : "#FFFDF9";
-        ctx.fill();
-        ctx.strokeStyle = pal.origin;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-        ctx.restore();
-
-        // Push pill slightly outward from centroid so labels never crowd the inside of the loop
-        const ox = p.x - centroidX;
-        const oy = p.y - centroidY;
-        const omag = Math.hypot(ox, oy) || 1;
-        const labelX = p.x + (ox / omag) * 14;
-        const labelY = p.y + (oy / omag) * 16 - (oy > 0 ? 0 : 4);
-
-        this._drawCityPill(ctx, `0${i} ${city}`, labelX, labelY, pal, true);
-        const legIn = loop.legs[i - 1];
-        this.renderedNodes.push({
-          city,
-          x: p.x,
-          y: p.y,
-          loopInfo: {
-            step: i,
-            sub: `${legIn.edge.c} · ${legIn.edge.dep}→${legIn.edge.arr} · 约¥${Math.round(legIn.edge.p)}`
-          }
-        });
-      }
-
-      // Also show tiered background cities in loop mode
-      this._renderTieredBackgroundCities(ctx, pal, loopPlaced, loopLabeled, loopLabeled);
-
-      // Origin pin
-      if (originCoord) {
-        const pOrigin = this.project(originCoord[0], originCoord[1]);
-        this._drawOriginPin(ctx, this.originCity, pOrigin, pal);
-        this.renderedNodes.push({ city: this.originCity, x: pOrigin.x, y: pOrigin.y, isOrigin: true });
-      }
-    }
-
-    _drawOriginPin(ctx, city, p, pal) {
+    paint(ctx, view) {
+      const { w, h, cam, pal, night, poster, loop, focus, compact } = view;
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
-      ctx.fillStyle = this.theme === "night" ? "rgba(224, 106, 80, 0.28)" : "rgba(200, 75, 49, 0.22)";
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = pal.origin;
-      ctx.fill();
-      ctx.strokeStyle = "#FFFDF8";
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
+      if (poster) paintLand(ctx, view, this.paths, this.paper);
+      else {
+        // Rasterize the geographic layer only when the camera or palette changes.
+        if (this.cache?.cam !== cam || this.cache?.night !== night) {
+          const base = this.terrain.getContext("2d");
+          base.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          paintLand(base, view, this.paths, this.paper);
+          this.cache = {cam, night};
+        }
+        ctx.drawImage(this.terrain, 0, 0, w, h);
+      }
+      const locate = city => this.locations.has(city) ? project(this.locations.get(city), cam) : null;
+      const start = locate(this.originCity);
+      const origin = start ? { ...start, city:this.originCity, isOrigin:true } : null;
+      const nodes = [];
+      if (loop) {
+        loop.cities.forEach((city,i) => {
+          const p = locate(city);
+          if (p) nodes.push({ ...p, city, step:i+1, rank:i, leg:loop.legs[i] });
+        });
+      } else {
+        this.direct.forEach((d,i) => {
+          const p = locate(d.to_city);
+          if (p) nodes.push({ ...p, city:d.to_city, rank:i, dest:d, color:pal[routeType(d)] });
+        });
+      }
+      if (loop) this.paintLoop(ctx, view, nodes, locate);
+      else if (origin) this.paintDirect(ctx, view, nodes, origin);
+      if (origin) paintOrigin(ctx, view, origin);
+      const maxTier = cam.k > (compact ? 40 : 75) ? 4 : cam.k > (compact ? 23 : 48) ? 3 : cam.k > (compact ? 12 : 22) ? 2 : 1;
+      const mainCities = new Set([this.originCity,...nodes.map(n => n.city)]);
+      const background = this.stations
+        .filter(n => !mainCities.has(n.city) && (n.tier <= maxTier || focus === n.city))
+        .map(n => ({...n, ...locate(n.city)}));
+      drawLabels(ctx, view, nodes, origin, background);
       ctx.restore();
-
-      this._drawCityPill(ctx, `★ ${city}`, p.x, p.y - 17, pal, true, true);
+      return [...nodes, ...(origin ? [origin] : []), ...background.filter(n => n.label)];
     }
 
-    _drawCityPill(ctx, text, x, y, pal, bold = false, isOrigin = false) {
+    paintDirect(ctx, view, nodes, origin) {
+      const { pal, focus, compact } = view;
+      const focused = nodes.find(n => n.city === focus);
+      const busy = nodes.length > 50;
+      const dense = nodes.length > 110;
+      const sparse = nodes.length <= 4;
+      const sorted = focused ? [...nodes.filter(n => n !== focused), focused] : nodes;
       ctx.save();
-      ctx.font = `${bold ? "700" : "500"} ${bold ? 12 : 11}px "Noto Sans SC", sans-serif`;
-      const tw = ctx.measureText(text).width;
-      const pw = tw + 10;
-      const ph = 18;
-      ctx.fillStyle = isOrigin ? pal.origin : pal.labelBg;
-      ctx.beginPath();
-      ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 5);
-      ctx.fill();
-      if (!isOrigin) {
-        ctx.strokeStyle = this.theme === "night" ? "rgba(242, 201, 125, 0.28)" : "rgba(74, 52, 38, 0.16)";
-        ctx.lineWidth = 1;
+      ctx.lineCap = "round";
+      for (const n of sorted) {
+        const active = n === focused;
+        const c = arcControl(origin, n, .111);
+        ctx.lineWidth = active ? (compact ? 2 : 2.5) : (sparse ? 1.7 : dense ? .9 : compact ? 1.05 : 1.25);
+        ctx.globalAlpha = active ? 1 : focused ? .11 : sparse ? .85 : dense ? .18 : busy ? .3 : .52;
+        ctx.strokeStyle = active ? pal.origin : n.color;
+        ctx.beginPath();
+        ctx.moveTo(origin.x, origin.y);
+        ctx.quadraticCurveTo(c.x, c.y, n.x, n.y);
         ctx.stroke();
       }
-      ctx.fillStyle = isOrigin ? "#FFFDF8" : pal.labelText;
+      for (const n of sorted) {
+        const active = n === focused;
+        const important = tier(n.city) <= 2 || n.rank < 6;
+        const r = active ? 6 : (compact ? 3.9 : 5) - (busy && !important ? 1.15 : important ? 0 : .65);
+        ctx.globalAlpha = !focused || active ? 1 : .52;
+        if (active) circle(ctx, n, r + 4, pal.origin + "38");
+        circle(ctx, n, r, active ? pal.origin : n.color, pal.label, compact ? 1.2 : 1.6);
+      }
+      ctx.restore();
+    }
+
+    paintLoop(ctx, view, nodes, locate) {
+      const { pal, compact, loop, poster } = view;
+      const points = loop.path.slice(0, -1).map(locate);
+      const count = points.length;
+      const handles = points.map((p, i) =>
+        stationHandle(points[(i + count - 1) % count], p, points[(i + 1) % count]));
+      const animate = !poster && points.length > 1 && points.every(Boolean);
+      if (animate) view.track = `M${points[0].x} ${points[0].y}`;
+      view.rail = [];
+      view.distances = [0];
+      let callout;
+      ctx.save();
+      ctx.lineCap = "round";
+      loop.legs.forEach((leg, i) => {
+        const j = (i + 1) % count;
+        const a = points[i], b = points[j];
+        if (!a || !b) return;
+        const c = { x: a.x + handles[i].x, y: a.y + handles[i].y };
+        const d = { x: b.x - handles[j].x, y: b.y - handles[j].y };
+        if (animate) view.track += ` C${c.x} ${c.y} ${d.x} ${d.y} ${b.x} ${b.y}`;
+        const hot = !poster && this.hoveredLeg === i;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.bezierCurveTo(c.x, c.y, d.x, d.y, b.x, b.y);
+        ctx.strokeStyle = hot ? pal.origin : pal.weekend;
+        ctx.lineWidth = (compact ? 1.9 : 2.25) + (hot ? .9 : 0);
+        ctx.globalAlpha = hot || poster || this.hoveredLeg < 0 ? 1 : .32;
+        ctx.setLineDash(j === 0 ? [5, 5] : []);
+        ctx.stroke();
+
+        // Keep names clear of the line, even inside a concave route.
+        const steps = clamp(Math.ceil(distance(a, b) / 7), 6, 150);
+        let last = a, total = view.distances[view.distances.length - 1];
+        for (let n = 1; n < steps; n++) {
+          const p = cubicPoint(a, c, d, b, n / steps);
+          view.rail.push(p);
+          total += distance(last, p);
+          last = p;
+        }
+        view.distances.push(total + distance(last, b));
+        if (hot) callout = { at: cubicPoint(a, c, d, b, .5), edge: leg.edge };
+      });
+      ctx.restore();
+      if (callout) {
+        const { at, edge } = callout;
+        ctx.save();
+        const label = `${edge.c} · ${edge.dep} – ${edge.arr}`;
+        ctx.font = `600 13px ${SANS}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const area = box({x: at.x, y: at.y - 23}, ctx.measureText(label).width + 22, 28);
+        rect(ctx, area, 10, pal.label, pal.edge);
+        ctx.fillStyle = pal.ink;
+        ctx.fillText(label, at.x, at.y - 23);
+        view.reserved.push(area);
+        ctx.restore();
+      }
+      ctx.save();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(text, x, y + 0.5);
+      ctx.font = `bold ${compact ? 10 : 12}px Arial, sans-serif`;
+      const radius = compact ? 8 : 9.5;
+      for (const n of nodes) {
+        const near = points.some((p, i) => p && i !== n.step && distance(p, n) < 2 * radius + 2);
+        n.small = near;
+        const color = view.focus === n.city ? pal.origin : pal.weekend;
+        circle(ctx, n, near ? 3.5 : radius, near ? color : pal.label, near ? pal.label : color, 1.6);
+        if (!near) {
+          ctx.fillStyle = color;
+          ctx.fillText(n.step, n.x, n.y + .6);
+        }
+      }
       ctx.restore();
+    }
+
+    // Offscreen map uses its own camera, so exports are independent of the user's zoom and sheet position.
+    drawPoster(ctx, width, height) {
+      const factor = 1.95;
+      const w = width / factor, h = height / factor;
+      const bounds = {l:6, r:w-6, t:6, b:h-6};
+      const cam = this.fit(bounds, true, this.cities());
+      ctx.save();
+      ctx.scale(factor, factor);
+      const nodes = this.paint(ctx, { w, h, cam, bounds, reserved:[], compact:true, night:false, pal:DAY,
+        focus:null, loop:this.loop, poster:true });
+      const keys = Object.keys(legendNames).filter(k => this.direct.some(d => routeType(d) === k));
+      if (keys.length > 1) {
+        ctx.font = `600 11.5px ${SANS}`;
+        const widths = keys.map(k => ctx.measureText(legendNames[k]).width + 26);
+        const lw = widths.reduce((a, b) => a + b) + 4;
+        const corners = [[w-lw-10, h-36], [10, h-36], [w-lw-10, 10], [10, 10]];
+        // Omit the key if all four corners contain destinations.
+        for (const [x, y] of corners) {
+          const area = {l:x, t:y, r:x+lw, b:y+26};
+          if (nodes.some(n => overlaps(area, box(n, 18)) || (n.label && overlaps(n.label, area, 4)))) continue;
+          rect(ctx, area, 12, DAY.label, DAY.edge);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = DAY.ink;
+          let left = x + 13;
+          keys.forEach((key, i) => {
+            circle(ctx, {x:left, y:y+13}, 4, DAY[key]);
+            ctx.fillStyle = DAY.ink;
+            ctx.fillText(legendNames[key], left + 8, y + 13);
+            left += widths[i];
+          });
+          break;
+        }
+      }
+      ctx.restore();
+    }
+
+    hitAt(p, touch) {
+      const label = this.nodes.find(n => n.label && overlaps(n.label, box(p, 1)));
+      if (label) return label;
+      let found = null, best = touch ? 18 : 10;
+      for (const node of this.nodes) {
+        const dist = distance(node, p);
+        if (dist < best) { found = node; best = dist; }
+      }
+      return found;
+    }
+
+    hideTooltip() {
+      this.tooltip.classList.add("hidden");
+    }
+
+    showTooltip(node, p) {
+      let title = node.city, detail = "单击查看车次 · 双击设为出发地", price = "";
+      if (node.isOrigin) detail = "当前出发地";
+      else if (node.dest) {
+        const d = node.dest, t = d.bestTrain;
+        title = `${this.originCity} → ${d.to_city}`;
+        price = `${d.bestPrice ? "" : "约 "}¥${d.effectivePrice} 起`;
+        detail = `${t.display_code || t.train_code} · ${t.depart_time} → ${t.arrive_time} · ${d.filteredTrains.length} 趟`;
+      } else if (node.leg) {
+        const e = node.leg.edge;
+        title = `第 ${node.step} 站 · ${node.city}`;
+        detail = `${e.c} · ${e.dep} → ${e.arr} · 约 ¥${e.p}`;
+      } else if (this.mode === "loop") detail = "单击设为必去城市";
+      const el = this.tooltip;
+      if (el.dataset.city !== node.city || el.classList.contains("hidden")) {
+        el.dataset.city = node.city;
+        el.innerHTML = `<div class="tooltip-title">${title}<b>${price}</b></div><div class="tooltip-sub">${detail}</div>`;
+        el.classList.remove("hidden");
+      }
+      const bounds = this.bounds();
+      const x = clamp(p.x + 16, bounds.l, bounds.r - el.offsetWidth);
+      const y = p.y > el.offsetHeight + 28 ? p.y - el.offsetHeight - 19 : p.y + 19;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+    }
+
+    bindEvents() {
+      const canvas = this.canvas;
+      const pointers = new Map();
+      let start, previousClick, dragged = false;
+      const position = e => {
+        const rect = canvas.getBoundingClientRect();
+        return { x:e.clientX - rect.left, y:e.clientY - rect.top };
+      };
+      const hover = (node, p) => {
+        const city = node?.city || null;
+        if (city !== this.hoveredCity) {
+          this.callbacks.onHoverCity?.(city);
+          this.setHoveredCity(city);
+        }
+        canvas.style.cursor = node ? "pointer" : "grab";
+        if (node) this.showTooltip(node, p);
+        else this.hideTooltip();
+      };
+      window.addEventListener("resize", () => this.resize());
+      $("leftIsland").addEventListener("transitionend", e => {
+        if (e.target === $("leftIsland") && e.propertyName === "height") this.resetView(0);
+      });
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        hover(null);
+        this.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, position(e), 0);
+      }, { passive:false });
+      // Wait for the native click. Opening a drawer on touch-up can send the
+      // browser's subsequent click to a button in the newly opened drawer.
+      canvas.addEventListener("click", e => {
+        if (dragged || !start) return;
+        const p = position(e);
+        if (e.detail === 2 && previousClick && distance(previousClick, p) < 8) {
+          // The first selection may already have moved the camera.
+          if (previousClick.node) this.callbacks.onDoubleClickCity?.(previousClick.node);
+          else this.zoomBy(1.5, p);
+          previousClick = null;
+          return;
+        }
+        previousClick = start;
+        if (start.node) this.callbacks.onSelectCity?.(start.node, e.pointerType);
+        else this.callbacks.onBlank?.();
+      });
+      canvas.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        this.animation = null;
+        const p = position(e);
+        if (pointers.size === 0) {
+          dragged = false;
+          start = { ...p, node: this.hitAt(p, e.pointerType !== "mouse") };
+        }
+        else dragged = true;
+        pointers.set(e.pointerId, p);
+        canvas.setPointerCapture(e.pointerId);
+        this.hideTooltip();
+      });
+      canvas.addEventListener("pointermove", e => {
+        const p = position(e);
+        if (!pointers.has(e.pointerId)) {
+          if (e.pointerType === "mouse" && !pointers.size) hover(this.hitAt(p, false), p);
+          return;
+        }
+        const last = pointers.get(e.pointerId);
+        if (!dragged && distance(p, start) <= 5) return;
+        if (!dragged) hover(null);
+        dragged = true;
+        canvas.style.cursor = "grabbing";
+        pointers.set(e.pointerId, p);
+        const cam = this.cam;
+        if (pointers.size === 1) {
+          this.moveTo({x:cam.x + p.x - last.x, y:cam.y + p.y - last.y, k:cam.k});
+        } else if (pointers.size === 2) {
+          const other = Array.from(pointers.values()).find(v => v !== p);
+          const ratio = distance(other,p) / Math.max(distance(other,last), 1);
+          this.zoomBy(ratio, other, 0);
+        }
+      });
+      const end = e => {
+        if (!pointers.delete(e.pointerId)) return;
+        if (e.type !== "pointerup") dragged = true;
+        if (!pointers.size) canvas.style.cursor = "grab";
+      };
+      canvas.addEventListener("pointerup", end);
+      canvas.addEventListener("pointercancel", end);
+      canvas.addEventListener("lostpointercapture", end);
+      canvas.addEventListener("pointerleave", () => { if (!pointers.size) hover(null); });
     }
   }
 
+  WatercolorMap.roundedPath = roundedPath;
+  WatercolorMap.sheetLayout = matchMedia("(max-width: 768px) and (min-height: 510px), (max-width: 520px)");
   global.WatercolorMap = WatercolorMap;
 })(window);
